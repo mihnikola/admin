@@ -1,99 +1,37 @@
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
-import { FontAwesome } from "@expo/vector-icons";
-import { Text, StyleSheet, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { Card, Icon } from "@/components/ui";
+import { fonts, makeStyles, radii } from "@/theme";
+
+/** Location row (Admin26): pin tile + address; deactivated ones dimmed. */
 const LocationItem = ({ item, startEditing }) => {
-  const displayValue =
-    item.address.length > 35
-      ? `${item.address.substring(0, 30)}...`
-      : item.address;
-
+  const s = useStyles();
+  const off = item.active === 0;
   return (
-    <TouchableOpacity
-      key={item.id}
-      style={[styles.item, item.active === 0 && styles.deactivated]}
-      onPress={() => startEditing(item.id)}
-    >
-      <Text
-        style={[styles.address, item.active === 0 && styles.deactivatedText]}
-      >
-        {displayValue}
-      </Text>
-      <View>
-        <Text style={styles.editHint}>
-          <FontAwesome
-            name="edit"
-            size={24}
-            color={
-              item.active === 0
-                ? ColorsBarber.dark.inActiveTextColor
-                : ColorsBarber.dark.textColor
-            }
-          />
-        </Text>
+    <Card onPress={() => startEditing(item.id)} style={[s.row, off && s.off]}>
+      <View style={s.tile}>
+        <Icon name="locationDot" size="sm" />
       </View>
-    </TouchableOpacity>
+      <Text style={s.address} numberOfLines={2}>
+        {item.address}
+      </Text>
+      <Icon name="chevronRight" size="sm" color="inkMuted" />
+    </Card>
   );
 };
 
-const styles = StyleSheet.create({
-  address: {
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-
-    padding: 10,
-  },
-  editHint: {
-    fontSize: 12,
-    color: "#aaa",
-    padding: 8,
-  },
-  profileImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 30,
-    marginRight: 15,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-  },
-  item: {
-    backgroundColor: ColorsBarber.dark.item,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 5,
-    borderRadius: 8,
-    borderWidth: 1,
-    marginVertical: 5,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    fontFamily: "OldStandard-Bold",
-
-  },
-  itemBarber: {
-    marginVertical: 8,
-    padding: 10,
-    borderRadius: 20,
-    flexDirection: "row",
+const useStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  off: { opacity: 0.5 },
+  tile: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+    backgroundColor: colors.surfaceSunken,
     alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "black",
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
+    justifyContent: "center",
   },
-  deactivated: {
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    fontFamily: "OldStandard-Bold",
+  address: { flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink },
+}));
 
-  },
-  deactivatedText: {
-    color: ColorsBarber.dark.inActiveTextColor,
-    fontFamily: "OldStandard-Bold",
-
-  },
-  undo: {
-    fontSize: 12,
-    color: ColorsBarber.dark.inActiveTextColor,
-    padding: 8,
-  },
-});
 export default LocationItem;

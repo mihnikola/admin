@@ -1,119 +1,30 @@
-import { getInitialsName } from "@/helpers";
-import { FontAwesome } from "@expo/vector-icons";
-import { Image, StyleSheet, Text, View } from "react-native";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { Text, View } from "react-native";
 
+import { Avatar, Card, Icon } from "@/components/ui";
+import { fonts, makeStyles } from "@/theme";
+
+/** PersonRow with check (Admin29): toggles a team member on the location. */
 export default function BarberItem({ item, toggleBarber }) {
-  const initials = getInitialsName(item.name);
+  const s = useStyles();
+  const on = item.flag === "T";
   return (
-    <TouchableOpacity
-      style={styles.barberItem}
-      onPress={() => toggleBarber(item)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.barberPositionDeatils}>
-        {item.image ? (
-          <Image source={{ uri: item.image }} style={styles.image} />
-        ) : (
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials}</Text>
-          </View>
-        )}
-        <View style={styles.barberInfo}>
-          <Text style={styles.barberName}>{item.name}</Text>
-          <Text style={styles.barberSeniority}>{item.seniority.title}</Text>
-        </View>
+    <Card onPress={() => toggleBarber(item)} style={[s.row, on && s.on]}>
+      <Avatar uri={item.image} name={item.name} size="sm" />
+      <View style={s.body}>
+        <Text style={s.name} numberOfLines={1}>
+          {item.name}
+        </Text>
+        {item.seniority?.title ? <Text style={s.meta}>{item.seniority.title}</Text> : null}
       </View>
-
-      <View style={styles.actionButton}>
-        {item.flag === "T" && (
-          <FontAwesome
-            name="check-circle"
-            size={32}
-            color={ColorsBarber.dark.textColor}
-          />
-        )}
-      </View>
-    </TouchableOpacity>
+      <Icon name={on ? "check" : "circle"} size="md" color={on ? "ink" : "lineStrong"} />
+    </Card>
   );
 }
 
-const styles = StyleSheet.create({
-  barberItem: {
-    backgroundColor: ColorsBarber.dark.item,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-    marginBottom: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#2A2A2A",
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    elevation: 2,
-  },
-  deletedAt: {
-    backgroundColor: "#000000",
-    opacity: 0.4,
-  },
-  barberItemAssigned: {
-    backgroundColor: "#2A2A2A", // Malo svetlija siva za dodeljene radi kontrasta
-    borderColor: "#3A3A3A",
-  },
-  image: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
-  },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 50,
-    backgroundColor: ColorsBarber.dark.background,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  avatarText: {
-    color: ColorsBarber.dark.inActiveTextColor,
-    fontFamily: "OldStandard-Regular",
-    fontSize: 16,
-  },
-  barberPositionDeatils: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  barberInfo: {
-    flex: 1,
-    justifyContent: "center",
-  },
-  barberName: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 16,
-    marginBottom: 2,
-    fontFamily: "OldStandard-Regular",
-  },
-  barberSeniority: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 14,
-    fontFamily: "OldStandard-Regular",
-  },
-  actionButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 10,
-  },
-  actionButtonPlus: {
-    backgroundColor: "#85b2bd", // Akcentovana boja za dodavanje
-  },
-  actionButtonClose: {
-    backgroundColor: "#555", // Neutralnija siva za uklanjanje
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5, borderColor: colors.transparent },
+  on: { borderColor: colors.primary },
+  body: { flex: 1, minWidth: 0 },
+  name: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
+  meta: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted, marginTop: 2 },
+}));
