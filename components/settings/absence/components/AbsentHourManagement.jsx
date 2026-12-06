@@ -122,7 +122,8 @@ const AbsentHourManagement = () => {
     const toValue = formatTimeData(dateToValue);
 
 
-    if (toValue <= fromValue) {
+    // compare the instants, not the formatted strings ("10. dec" < "9. dec" as text)
+    if (dateToValue.getTime() <= dateFromValue.getTime()) {
       // Ovde prikazuješ poruku korisniku
       setError(localization.SETTINGS.ABSENTHOURS.error);
 
