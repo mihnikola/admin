@@ -17,13 +17,27 @@ import { Pressable } from "@/components/ui/Pressable";
 import { buttonText, cardShadow, displayText, fonts, makeStyles, radii, typeScale, useTheme } from "@/theme";
 
 /** `ds-pagehead`: muted sub line + big display title, optional right slot (avatar, button). */
-export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
+export function PageHead({
+  title,
+  sub,
+  count,
+  right,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  /** Number shown next to the title (e.g. how many clients). */
+  count?: number;
+  right?: ReactNode;
+}) {
   const s = useStyles();
   return (
     <View style={s.pagehead}>
       <View style={s.fill}>
         {sub ? <Text style={s.sub}>{sub}</Text> : null}
-        <Text style={s.h1}>{title}</Text>
+        <View style={s.h1Row}>
+          <Text style={s.h1}>{title}</Text>
+          {count ? <Text style={s.h1Count}>{count}</Text> : null}
+        </View>
       </View>
       {right}
     </View>
@@ -148,6 +162,8 @@ const useStyles = makeStyles((colors) => ({
     paddingBottom: 8,
   },
   sub: { ...typeScale.bodySm, color: colors.inkMuted, marginBottom: 2 },
+  h1Row: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  h1Count: { fontFamily: fonts.sansMedium, fontSize: 17, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   h1: {
     fontFamily: fonts.displaySemiBold,
     fontSize: 28,
