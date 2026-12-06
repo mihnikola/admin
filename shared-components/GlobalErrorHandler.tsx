@@ -17,7 +17,10 @@ const GlobalErrorHandler = () => {
     setTimeout(async () => {
       try {
         // 2. Čekamo da se završi kompletan API poziv i brisanje storage-a
-        await logoutUnAuthorizedUser();
+        // await logoutUnAuthorizedUser();
+        // setTimeout(() => {
+        await logoutHandler();
+        // }, 100);
 
       } catch {
       } finally {
@@ -25,14 +28,14 @@ const GlobalErrorHandler = () => {
         // da će se izvršiti čak i ako server baci grešku)
         setLoading(null);
 
-        setTimeout(() => {
-          logoutHandler();
-        }, 100);
+        // setTimeout(() => {
+        //   logoutHandler();
+        // }, 100);
       }
     }, 1000);
     hideError();
   };
-  
+
   if (!error) return null;
 
   if (loading === "logout") {

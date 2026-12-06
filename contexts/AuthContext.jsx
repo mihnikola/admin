@@ -239,7 +239,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-    const logoutUnAuthorizedUser = async () => {
+  const logoutUnAuthorizedUser = async () => {
     await removeStorage();
   }
 
