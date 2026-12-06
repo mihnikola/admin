@@ -35,7 +35,7 @@ const getCalendarHeight = (dateString) => {
 /** Kalendar (Admin04/05): month calendar + agenda of the selected day + add-reservation FAB. */
 const DateComponent = () => {
   const s = useStyles();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { localization } = useLocalization();
   const localDateString = new Date().toLocaleDateString("sv-SE");
 
@@ -115,12 +115,13 @@ const DateComponent = () => {
     weekVerticalMargin: WEEK_MARGIN,
   };
 
-  const renderDay = ({ date }) => {
+  // `marking` = markedDates[date] from the library: days only re-render when it changes
+  const renderDay = ({ date, marking }) => {
     const dateStr = date?.dateString;
     const isPast = new Date(dateStr) < new Date().setHours(0, 0, 0, 0);
-    const isSelected = checkDates?.[dateStr]?.selected;
+    const isSelected = marking?.selected;
     const isToday = dateStr === localDateString;
-    const marked = checkDates?.[dateStr]?.marked;
+    const marked = marking?.marked;
     return (
       <Pressable onPress={() => onDayPressHandler(date)} style={s.dayHit}>
         <View style={[s.day, isToday && s.dayToday, isSelected && s.daySel]}>
@@ -139,7 +140,8 @@ const DateComponent = () => {
         <PageHead title={localization.TABS.CALENDAR} />
         <View style={{ height: calendarHeight }}>
           <CalendarList
-            key={localization.code}
+            // the library caches its theme styles: rebuild on language or light/dark change
+            key={`${localization.code}-${scheme}`}
             locale={localization.code}
             theme={calendarTheme}
             onVisibleMonthsChange={(months) => {
