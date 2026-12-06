@@ -1,4 +1,5 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useHomeData } from "@/contexts/HomeDataContext";
 import { SplashScreen, Tabs } from "expo-router";
 import { useEffect } from "react";
@@ -35,10 +36,18 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const { requirementsLength } = useHomeData();
+  const { userData, fetchUserData, isToken } = useAuth();
 
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
+
+  // approval type lives on the employee (statusCheck.status 1 = automatic, backend sets status 0)
+  useEffect(() => {
+    if (isToken && !userData) fetchUserData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isToken]);
+  const hideRequests = userData?.statusCheck?.status === 1 && !requirementsLength;
 
   return (
     <View style={styles.container}>
@@ -77,6 +86,8 @@ export default function TabLayout() {
           options={{
             title: localization.TABS.REQUESTS,
             tabBarIcon: ({ focused }) => <TabIcon name="inbox" focused={focused} badge={requirementsLength} />,
+            // automatic approval and nothing left pending → no Zahtevi tab
+            ...(hideRequests ? { href: null, tabBarButton: () => null, tabBarItemStyle: { display: "none" } } : null),
           }}
         />
         <Tabs.Screen

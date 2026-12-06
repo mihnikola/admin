@@ -69,7 +69,7 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
 - **2026-12-06** Tab navigation (AdminNav): Danas `(01_home)` · Kalendar `(calendar)` · Zahtevi
   `(requests)` with pending-count badge (from HomeDataContext) · Klijenti `(02_clients)` · Više
   `(03_settings)`. Folder names of old groups kept on purpose (~30 pathnames use them); tab order
-  comes from `app/(tabs)/_layout.tsx`. Not done: hiding Zahtevi when approval is automatic.
+  comes from `app/(tabs)/_layout.tsx`. Zahtevi is hidden under automatic approval (see below).
 - **2026-12-06** `0a164d4` auth (Admin01/02). Then all screens redesigned in one pass
   (`ba0bebf`…`7f23162`): Danas, Zahtevi, Detalj rezervacije, Kalendar (agenda + FAB), Nova
   rezervacija 1-3, Više (grouped), Jezik, Ograničenja, Odobravanje, Klijenti + profil, Odsustva
@@ -88,7 +88,9 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
   `locationManagement`, `barbersServices`, `app/introScreen` (+ `components/Custom`,
   `components/initialComponents`). They are the last users of `ColorsBarber`, OldStandard fonts
   and `shared-components/Shared*` — delete them and those go too.
-- Not done: theme-mode switch UI (light/dark/system) — would be a new feature; hiding Zahtevi tab
-  when approval is automatic.
+- **2026-12-06** Theme switch in Više → Aplikacija → Tema (Sistemska/Svetla/Tamna, ChoiceSheet,
+  `useTheme().setMode`, user-approved). Zahtevi tab + Danas shortcut hidden when
+  `userData.statusCheck.status === 1` (automatic approval) **and** nothing is pending; the tab
+  layout loads userData, and saving the approval type re-fetches it.
 
 Keep this log updated after each commit.

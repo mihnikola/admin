@@ -1,9 +1,11 @@
 import { put, get } from "@/api/apiService";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { router } from "expo-router";
 import { useState } from "react";
 function useStatusNotification() {
   const { localization } = useLocalization();
+  const { fetchUserData } = useAuth();
 
   const [isLoading, setIsLoading] = useState(null);
   const [error, setError] = useState(null);
@@ -50,6 +52,8 @@ function useStatusNotification() {
       setIsMessage(true);
       if (response.status === 201) {
         setMessage(localization.SETTINGS.NOTIFICATIONSTATUS.submitChanges);
+        // refresh statusCheck so the Zahtevi tab shows/hides right away
+        fetchUserData();
       }
     } catch (errorData) {
       setIsMessage(true);

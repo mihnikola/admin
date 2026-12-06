@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView } from "react-native";
 
 import { CountPill, NextClientCard, NextClientCardSkeleton, PageHead, SectionHead } from "@/components/admin";
 import { EmptyState, ListGroup, ListRow, Screen } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
 import { useHomeData } from "@/contexts/HomeDataContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { convertTimeHandler } from "@/helpers";
@@ -23,6 +24,9 @@ export default function HomeScreen() {
     fetchHomeInfo,
     absenceData,
   } = useHomeData();
+  const { userData } = useAuth();
+  // same rule as the Zahtevi tab: automatic approval and nothing pending → no shortcut
+  const hideRequests = userData?.statusCheck?.status === 1 && !requirementsLength;
 
   // skeleton until the first response, so the empty state never flashes
   const [loaded, setLoaded] = useState(false);
@@ -95,14 +99,14 @@ export default function HomeScreen() {
             label={localization.HOME.calendar}
             onPress={() => router.navigate("/(tabs)/(calendar)")}
           />
-          <ListRow
-            icon="inbox"
-            label={localization.HOME.requirements}
-            right={
-              requirementsLength > 0 ? <CountPill count={requirementsLength} /> : undefined
-            }
-            onPress={() => router.navigate("/(tabs)/(requests)")}
-          />
+          {!hideRequests && (
+            <ListRow
+              icon="inbox"
+              label={localization.HOME.requirements}
+              right={requirementsLength > 0 ? <CountPill count={requirementsLength} /> : undefined}
+              onPress={() => router.navigate("/(tabs)/(requests)")}
+            />
+          )}
           {absenceData?.length > 0 && (
             <ListRow
               icon="clock"

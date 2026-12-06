@@ -341,6 +341,7 @@ export const SRB_LOCALIZATION = {
   },
   SETTINGS: {
     SECTIONS: { salon: "Salon", reservations: "Rezervacije", app: "Aplikacija" },
+    THEME: { title: "Tema", system: "Sistemska", light: "Svetla", dark: "Tamna" },
     EMPLOYERSPLACES: {
       success: "Zaposleni su uspešno dodeljeni na datu lokaciju",
       submit: "Sačuvaj",

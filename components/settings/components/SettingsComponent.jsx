@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
-import { PageHead, SectionHead } from "@/components/admin";
+import { ChoiceSheet, PageHead, SectionHead } from "@/components/admin";
 import { Avatar, ConfirmDialog, Icon, ListGroup, ListRow, Pressable, Screen, Skeleton } from "@/components/ui";
-import { fonts, makeStyles } from "@/theme";
+import { fonts, makeStyles, useTheme } from "@/theme";
 import useSettings from "../hooks/useSettings";
 
 /** Više (Admin18): profile, grouped settings, logout. */
@@ -21,6 +21,9 @@ export default function SettingsComponent() {
     isLoading,
     userData,
   } = useSettings();
+  const { mode, setMode } = useTheme();
+  const [themeSheet, setThemeSheet] = useState(false);
+  const themeModes = [{ _id: "system" }, { _id: "light" }, { _id: "dark" }];
 
   useEffect(() => {
     fetchUserData();
@@ -64,6 +67,14 @@ export default function SettingsComponent() {
               {section.items.map((item) => (
                 <ListRow key={item.id} icon={item.icon} label={item.title} onPress={() => handlePress(item.route)} />
               ))}
+              {section.id === "app" ? (
+                <ListRow
+                  icon="theme"
+                  label={localization.SETTINGS.THEME.title}
+                  value={localization.SETTINGS.THEME[mode]}
+                  onPress={() => setThemeSheet(true)}
+                />
+              ) : null}
             </ListGroup>
           </View>
         ))}
@@ -72,6 +83,17 @@ export default function SettingsComponent() {
           <ListRow icon="logout" label={localization.SETTINGS.LOGOUT.title} danger onPress={() => handlePress("logout")} />
         </ListGroup>
       </ScrollView>
+
+      <ChoiceSheet
+        visible={themeSheet}
+        onClose={() => setThemeSheet(false)}
+        title={localization.SETTINGS.THEME.title}
+        items={themeModes}
+        selectedId={mode}
+        getLabel={(o) => localization.SETTINGS.THEME[o._id]}
+        onSelect={(o) => setMode(o._id)}
+        okText={localization.BUTTONS.ok}
+      />
 
       <ConfirmDialog
         isOpen={isLogout}
