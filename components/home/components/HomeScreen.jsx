@@ -3,7 +3,6 @@ import { useCallback, useState } from "react";
 import { RefreshControl, ScrollView } from "react-native";
 
 import { CountPill, NextClientCard, NextClientCardSkeleton, PageHead, SectionHead } from "@/components/admin";
-import AbsenceComponentItem from "@/components/settings/absence/components/AbsenceComponentItem";
 import { EmptyState, ListGroup, ListRow, Screen } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useHomeData } from "@/contexts/HomeDataContext";
@@ -108,21 +107,14 @@ export default function HomeScreen() {
               onPress={() => router.navigate("/(tabs)/(requests)")}
             />
           )}
-        </ListGroup>
-
-        {/* absences overview: next few from getHomeInfo, "Sva" opens the full list */}
-        {absenceData?.length > 0 && (
-          <>
-            <SectionHead
-              title={localization.HOME.absenceManager}
-              action={localization.HOME.seeAll}
-              onAction={() => router.push("/(tabs)/(01_home)/absence")}
+          {absenceData?.length > 0 && (
+            <ListRow
+              icon="clock"
+              label={localization.HOME.absenceManager}
+              onPress={() => router.push("/(tabs)/(01_home)/absence")}
             />
-            {absenceData.slice(0, 3).map((item) => (
-              <AbsenceComponentItem key={item._id} item={item} />
-            ))}
-          </>
-        )}
+          )}
+        </ListGroup>
       </ScrollView>
     </Screen>
   );
