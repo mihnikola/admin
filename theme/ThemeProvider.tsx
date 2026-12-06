@@ -9,7 +9,7 @@ export type ThemeMode = "system" | "light" | "dark";
 
 const STORAGE_KEY = "themeMode";
 /**
- * Default (no saved choice): follow the phone's light/dark setting (Phase 5.6 complete).
+ * Default (no saved choice): follow the phone's light/dark setting.
  * Users override it in Profile → Theme.
  */
 export const DEFAULT_THEME_MODE: ThemeMode = "system";
