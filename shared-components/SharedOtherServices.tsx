@@ -6,7 +6,7 @@ import { ColorsBarber } from "@/constants/Colors";
 import { router } from "expo-router";
 import { useLocalization } from "@/contexts/LocalizationContext";
 
-const SharedOtherServices = ({data}) => {
+const SharedOtherServices = ({ data }: { data: any }) => {
   const { id, image, name, duration, price } = data;
   const { localization } = useLocalization();
 

@@ -5,7 +5,7 @@ import { getLanguageValue, setLanguageValue } from "../helpers/language";
 import { getStorage } from "@/helpers/token";
 import { put } from "@/api/apiService";
 
-const LocalizationContext = createContext(null);
+const LocalizationContext = createContext(/** @type {any} */ (null));
 export const useLocalization = () => {
   return useContext(LocalizationContext);
 };

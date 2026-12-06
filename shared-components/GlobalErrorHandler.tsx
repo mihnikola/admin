@@ -9,7 +9,7 @@ import { ColorsBarber } from "@/constants/Colors";
 const GlobalErrorHandler = () => {
   const { error, hideError } = useGlobalError();
   const { logoutHandler, logoutUnAuthorizedUser } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<"logout" | null>(null);
 
   const logoutConfirm = async () => {
     setLoading("logout");

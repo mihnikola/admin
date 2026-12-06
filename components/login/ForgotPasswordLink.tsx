@@ -3,7 +3,9 @@ import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
 import React from "react";
 import { StyleSheet, Text } from "react-native";
 
-function ForgotPasswordLink({ onPress, title }) {
+type ForgotPasswordLinkProps = { onPress: () => void; title: string };
+
+function ForgotPasswordLink({ onPress, title }: ForgotPasswordLinkProps) {
   return (
     <TouchableOpacity style={styles.forgotPassContainer} onPress={onPress}>
       <Text style={styles.forgotPassText}>{title}</Text>

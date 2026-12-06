@@ -16,10 +16,12 @@ import {
   View,
 } from "react-native";
 
+type Language = { code: "en" | "sr"; label: string };
+
 const changeLanguage = () => {
   const { changeLocalization, localization } = useLocalization();
   const [search, setSearch] = useState("");
-  const [filteredLanguages, setFilteredLanguages] = useState([]);
+  const [filteredLanguages, setFilteredLanguages] = useState<Language[]>([]);
 
   const { company } = useCompany();
 
@@ -33,11 +35,12 @@ const changeLanguage = () => {
       sr: "Serbian",
     },
   };
-  const LANGUAGES = [
-    { code: "en", label: languageLabels[localization.code]?.en || "English" },
-    { code: "sr", label: languageLabels[localization.code]?.sr || "Serbian" },
+  const labels = languageLabels[localization.code as keyof typeof languageLabels];
+  const LANGUAGES: Language[] = [
+    { code: "en", label: labels?.en || "English" },
+    { code: "sr", label: labels?.sr || "Serbian" },
   ];
-  const handleSearch = (text) => {
+  const handleSearch = (text: string) => {
     setSearch(text);
     const filtered = LANGUAGES.filter((lang) =>
       lang.label.toLowerCase().includes(text.toLowerCase()),
@@ -77,10 +80,11 @@ const changeLanguage = () => {
             onPress={() => changeLocalization(item)}
           >
             <Text style={styles.languageText}>{item.label}</Text>
+            {/* always rendered (transparent when not selected) so the row keeps its height */}
             <FontAwesome
-              name={localization.code === item.code && "check-circle-o"}
+              name="check-circle-o"
               size={28}
-              color={ColorsBarber.dark.textColor}
+              color={localization.code === item.code ? ColorsBarber.dark.textColor : "transparent"}
             />
           </TouchableOpacity>
         )}

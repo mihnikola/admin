@@ -4,7 +4,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ColorsBarber } from "@/constants/Colors";
 
-export default function NoInternetModal({ visible }) {
+export default function NoInternetModal({ visible }: { visible: boolean }) {
   const { localization } = useLocalization();
 
   return (

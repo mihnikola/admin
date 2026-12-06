@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ColorsBarber } from "@/constants/Colors";
 import {
   ActivityIndicator,
@@ -8,6 +9,16 @@ import {
 } from "react-native";
 import { TouchableOpacity } from "./TouchableOpacity";
 
+type SharedMessageProps = {
+  isOpen: boolean;
+  onClose?: () => void;
+  icon?: ReactNode;
+  title?: string;
+  buttonText?: string;
+  onConfirm: () => void;
+  isLoading?: boolean;
+};
+
 export const SharedMessage = ({
   isOpen,
   onClose,
@@ -16,7 +27,7 @@ export const SharedMessage = ({
   buttonText,
   onConfirm,
   isLoading,
-}) => {
+}: SharedMessageProps) => {
   return (
     <Modal
       animationType="fade"

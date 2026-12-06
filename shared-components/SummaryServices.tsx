@@ -5,11 +5,19 @@ import { View } from "react-native";
 import { ColorsBarber } from "@/constants/Colors";
 import { useLocalization } from "@/contexts/LocalizationContext";
 
-function SummaryServices({ service, data, totalDuration, totalPrice }) {
+type ServiceLine = { service?: { price?: number; duration?: number } };
+type SummaryServicesProps = {
+  service?: { price?: number; duration?: number };
+  data?: ServiceLine[];
+  totalDuration?: number;
+  totalPrice?: number;
+};
+
+function SummaryServices({ service, data, totalDuration, totalPrice }: SummaryServicesProps) {
    const totals = data?.reduce(
-    (acc, current) => {
-      acc.totalPrice += current?.service?.price;
-      acc.totalDuration += current?.service?.duration;
+    (acc: { totalPrice: number; totalDuration: number }, current: ServiceLine) => {
+      acc.totalPrice += current?.service?.price ?? 0;
+      acc.totalDuration += current?.service?.duration ?? 0;
       return acc;
     },
     { totalPrice: 0, totalDuration: 0 },
@@ -42,7 +50,7 @@ function SummaryServices({ service, data, totalDuration, totalPrice }) {
             {totalDuration && <Text style={styles.text}>{totalDuration}{" min"}</Text>}
             {!totalDuration && (
               <Text style={styles.text}>
-                {totals.totalDuration + service?.duration ||
+                {(totals?.totalDuration ?? 0) + (service?.duration ?? 0) ||
                   service?.duration}
                 {" min"}
               </Text>
@@ -64,7 +72,7 @@ function SummaryServices({ service, data, totalDuration, totalPrice }) {
             {totalPrice && <Text style={styles.text}>{totalPrice}{" rsd"}</Text>}
             {!totalPrice && (
               <Text style={styles.text}>
-                {totals.totalPrice + service?.price || service?.price}
+                {(totals?.totalPrice ?? 0) + (service?.price ?? 0) || service?.price}
                 {" rsd"}
               </Text>
             )}

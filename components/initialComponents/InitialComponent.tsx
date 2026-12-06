@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { type FlatList, type FlatListProps, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
@@ -15,11 +15,14 @@ import CustomButton from "../Custom/Custom";
 import Pagination from "../Pagination/Pagination";
 import useInitialData from "./useInitialData";
 
+type InitialItem = { _id: string; image: string; title: string; text: string };
+type ViewableItemsChanged = NonNullable<FlatListProps<InitialItem>["onViewableItemsChanged"]>;
+
 const InitialComponent = () => {
   const { getInitialData, initialData } = useInitialData();
 
   const { width: SCREEN_WIDTH } = useWindowDimensions();
-  const flatListRef = useAnimatedRef(null);
+  const flatListRef = useAnimatedRef<FlatList<InitialItem>>();
   const x = useSharedValue(0);
   const flatListIndex = useSharedValue(0);
 
@@ -27,13 +30,10 @@ const InitialComponent = () => {
     getInitialData();
   }, []);
 
-  const onViewableItemsChanged = ({ viewableItems }) => {
-    if (
-      viewableItems[0]?.index === 0 ||
-      viewableItems[0]?.index > 0 ||
-      viewableItems[0]?.index < 3
-    ) {
-      flatListIndex.value = viewableItems[0]?.index;
+  const onViewableItemsChanged: ViewableItemsChanged = ({ viewableItems }) => {
+    const index = viewableItems[0]?.index;
+    if (typeof index === "number") {
+      flatListIndex.value = index;
     }
   };
 
@@ -44,7 +44,7 @@ const InitialComponent = () => {
   });
 
   // eslint-disable-next-line react/no-unstable-nested-components
-  const RenderItem = ({ item, index }) => {
+  const RenderItem = ({ item, index }: { item: InitialItem; index: number }) => {
     const imageAnimationStyle = useAnimatedStyle(() => {
       const opacityAnimation = interpolate(
         x.value,

@@ -3,7 +3,7 @@ import { useLocalization } from "./LocalizationContext";
 import { get, delete as deleteRequest, getData, put, post } from "@/api/apiService";
 import { router } from "expo-router";
 
-const ServiceCategoryContext = createContext();
+const ServiceCategoryContext = createContext(/** @type {any} */ (null));
 
 export const ServiceCategoryProvider = ({ children }) => {
     const [serviceData, setServicesData] = useState([]);

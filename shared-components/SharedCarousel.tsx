@@ -1,7 +1,7 @@
 import { ColorsBarber } from "@/constants/Colors";
 import { Image, StyleSheet, Text, View } from "react-native";
 
-const SharedCarousel = ({ title, length }) => {
+const SharedCarousel = ({ title, length }: { title: string; length: number }) => {
   return (
     <View>
       <Image

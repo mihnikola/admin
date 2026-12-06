@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import SharedCoverImage from "./SharedCoverImage";
 import { ColorsBarber } from "@/constants/Colors";
 
-function SharedTabHeader({ image, title }) {
+function SharedTabHeader({ image, title }: { image?: string; title: string }) {
   return (
     <>
       <SharedCoverImage image={image} />

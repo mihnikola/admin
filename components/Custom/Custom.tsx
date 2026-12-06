@@ -1,17 +1,25 @@
-import { StyleSheet, TouchableWithoutFeedback } from "react-native";
+import { type FlatList, StyleSheet, TouchableWithoutFeedback } from "react-native";
 import Animated, {
+  type AnimatedRef,
+  type SharedValue,
   useAnimatedStyle,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { ColorsBarber } from "@/constants/Colors";
 
-import getStartedIcon from "@/assets/images/arrowImg.png";
+const getStartedIcon = require("@/assets/images/arrowImg.png");
 import { useLocalization } from "@/contexts/LocalizationContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 
-const CustomButton = ({ flatListRef, flatListIndex, dataLength }) => {
+type CustomButtonProps = {
+  flatListRef: AnimatedRef<FlatList<any>>;
+  flatListIndex: SharedValue<number>;
+  dataLength: number;
+};
+
+const CustomButton = ({ flatListRef, flatListIndex, dataLength }: CustomButtonProps) => {
   const { localization } = useLocalization();
 
   const buttonAnimationStyle = useAnimatedStyle(() => {
@@ -58,7 +66,7 @@ const CustomButton = ({ flatListRef, flatListIndex, dataLength }) => {
     <TouchableWithoutFeedback
       onPress={() => {
         if (flatListIndex.value < dataLength - 1) {
-          flatListRef.current.scrollToIndex({ index: flatListIndex.value + 1 });
+          flatListRef.current?.scrollToIndex({ index: flatListIndex.value + 1 });
         } else {
           AsyncStorage.setItem("initialToken", "true");
           router.replace("(tabs)");

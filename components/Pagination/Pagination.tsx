@@ -4,10 +4,13 @@ import Animated, {
     Extrapolation,
     interpolate,
     useAnimatedStyle,
+    type SharedValue,
 } from 'react-native-reanimated';
-const Pagination = ({data, x, screenWidth}) => {
+type PaginationProps = { data: unknown[]; x: SharedValue<number>; screenWidth: number };
+
+const Pagination = ({ data, x, screenWidth }: PaginationProps) => {
   // eslint-disable-next-line react/no-unstable-nested-components
-  const PaginationComp = ({i}) => {
+  const PaginationComp = ({ i }: { i: number }) => {
     const animatedDotStyle = useAnimatedStyle(() => {
       const widthAnimation = interpolate(
         x.value,
@@ -31,7 +34,7 @@ const Pagination = ({data, x, screenWidth}) => {
 
   return (
     <View style={styles.paginationContainer}>
-      {data.map((_, i) => {
+      {data.map((_, i: number) => {
         return <PaginationComp i={i} key={i} />;
       })}
     </View>

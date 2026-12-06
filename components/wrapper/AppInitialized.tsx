@@ -12,20 +12,13 @@ import { ServiceCategoryProvider } from "@/contexts/ServiceCategoryContext";
 import { InternetProvider } from "@/contexts/InternetContext";
 import { GlobalErrorProvider } from "@/contexts/GlobalErrorContext";
 import GlobalErrorHandler from "@/shared-components/GlobalErrorHandler";
-import { DarkTheme, ThemeProvider } from "expo-router";
 
-export default function AppInitialized(props) {
+import type { ReactNode } from "react";
 
-  const MyDarkTheme = {
-    ...DarkTheme,
-    colors: {
-      ...DarkTheme.colors,
-      background: "#000000",
-    },
-  };
-
+/** App-wide data providers. The navigation theme is set in app/_layout.tsx (follows the brand palette). */
+export default function AppInitialized(props: { children: ReactNode }) {
   return (
-    <ThemeProvider value={MyDarkTheme}>
+    <>
       <InternetProvider>
         <LocalizationProvider>
           <CompanyProvider>
@@ -55,6 +48,6 @@ export default function AppInitialized(props) {
           </CompanyProvider>
         </LocalizationProvider>
       </InternetProvider>
-    </ThemeProvider>
+    </>
   );
 }

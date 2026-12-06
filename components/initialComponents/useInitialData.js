@@ -3,7 +3,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useState } from "react";
 
 const useInitialData = () => {
-  const [initialData, setInitialData] = useState([]);
+  const [initialData, setInitialData] = useState(/** @type {{ _id: string; image: string; title: string; text: string }[]} */ ([]));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   

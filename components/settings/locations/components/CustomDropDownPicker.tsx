@@ -9,15 +9,23 @@ import {
   View,
 } from "react-native";
 
+type Option = { value: string | number; label: string };
+type CustomDropDownPickerProps = {
+  options: Option[];
+  selectedValue: Option["value"] | null | undefined;
+  onValueChange: (value: Option["value"]) => void;
+  placeholder?: string;
+};
+
 const CustomDropDownPicker = ({
   options,
   selectedValue,
   onValueChange,
   placeholder,
-}) => {
+}: CustomDropDownPickerProps) => {
   const [modalVisible, setModalVisible] = useState(false);
 
-  const handleSelect = (value) => {
+  const handleSelect = (value: Option["value"]) => {
     onValueChange(value);
     setModalVisible(false);
   };
@@ -57,7 +65,7 @@ const CustomDropDownPicker = ({
           <View style={styles.modalContent}>
             <FlatList
               data={options}
-              keyExtractor={(item) => item.value}
+              keyExtractor={(item) => String(item.value)}
                keyboardShouldPersistTaps="handled"
           nestedScrollEnabled={true} // 👈 KLJUČNO ZA RAD U SCROLLVIEW-U
               renderItem={({ item }) => (

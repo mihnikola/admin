@@ -1,7 +1,7 @@
 import { ColorsBarber } from "@/constants/Colors";
 import { ActivityIndicator, Modal, StyleSheet, View } from "react-native";
 
-export const SharedLoader = ({ isOpen, onConfirm }) => {
+export const SharedLoader = ({ isOpen, onConfirm }: { isOpen: boolean; onConfirm?: () => void }) => {
   return (
     <Modal
       animationType="fade"

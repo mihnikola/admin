@@ -1,9 +1,16 @@
 import { ColorsBarber } from "@/constants/Colors";
 import { MaterialIcons } from "@expo/vector-icons";
-import { StyleSheet } from "react-native";
+import { type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 import { TouchableOpacity } from "./TouchableOpacity";
 
-const SharedBackButton = ({ onPress, styleBtn, width, absolutePosition = true }) => {
+type SharedBackButtonProps = {
+  onPress: () => void;
+  styleBtn?: StyleProp<ViewStyle>;
+  width?: boolean;
+  absolutePosition?: boolean;
+};
+
+const SharedBackButton = ({ onPress, styleBtn, width, absolutePosition = true }: SharedBackButtonProps) => {
   return (
     <TouchableOpacity
       style={[absolutePosition && styles.btnStyle, styleBtn, width && styles.width]}

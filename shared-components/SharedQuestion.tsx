@@ -1,6 +1,19 @@
+import type { ReactNode } from "react";
 import { ColorsBarber } from "@/constants/Colors";
 import { Modal, StyleSheet, Text, View } from "react-native";
 import { TouchableOpacity } from "./TouchableOpacity";
+
+type SharedQuestionProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  icon?: ReactNode;
+  title?: string;
+  buttonTextYes: string;
+  onLogOut: () => void;
+  buttonTextNo: string;
+  danger?: boolean;
+  question?: string;
+};
 
 export const SharedQuestion = ({
   isOpen,
@@ -12,7 +25,7 @@ export const SharedQuestion = ({
   buttonTextNo,
   danger,
   question
-}) => {
+}: SharedQuestionProps) => {
   return (
     <Modal
       animationType="fade"

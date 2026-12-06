@@ -25,7 +25,6 @@ export default function RootLayoutBarbers() {
 
       <Stack.Screen name="absentManager" options={headerOptionsFalse} />
       <Stack.Screen name="absenceManagerList" options={headerOptionsFalse} />
-      <Stack.Screen name="timeManagement" options={headerOptionsFalse} />
 
       <Stack.Screen name="locationManagement" options={headerOptionsFalse} />
 

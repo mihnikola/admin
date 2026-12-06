@@ -5,13 +5,21 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
+type SearchInputProps = {
+  search: string;
+  setSearch: (text: string) => void;
+  placeholderText?: string | null;
+  onFocus?: () => void;
+  onBlur?: () => void;
+};
+
 function SearchInputComponent({
   search,
   setSearch,
   placeholderText = null,
   onFocus,
   onBlur,
-}) {
+}: SearchInputProps) {
   const { localization } = useLocalization();
   return (
     <View style={styles.searchContainer}>
