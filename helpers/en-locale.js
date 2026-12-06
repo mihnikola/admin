@@ -313,6 +313,7 @@ export const ENG_LOCALIZATION = {
   },
 
   SETTINGS: {
+    SECTIONS: { salon: "Salon", reservations: "Reservations", app: "App" },
     EMPLOYERSPLACES: {
       success: "Employers are successfully attachment on current location",
       submit: "Save",

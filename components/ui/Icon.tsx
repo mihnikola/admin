@@ -64,6 +64,12 @@ const REGISTRY = {
   // admin navigation
   inbox: ["Feather", "inbox"],
   menu: ["Feather", "menu"],
+  sliders: ["Feather", "sliders"],
+  plus: ["Feather", "plus"],
+  minus: ["Feather", "minus"],
+  trash: ["Feather", "trash-2"],
+  search: ["Feather", "search"],
+  briefcase: ["Feather", "briefcase"],
 } as const satisfies Record<string, readonly [Family, string]>;
 
 export type IconName = keyof typeof REGISTRY;

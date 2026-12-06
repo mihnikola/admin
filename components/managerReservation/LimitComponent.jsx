@@ -1,145 +1,57 @@
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
-import { Ionicons } from "@expo/vector-icons";
-import React from "react";
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  Platform,
-  StatusBar,
-} from "react-native";
-const THEME = {
-  background: "#121212", // Charcoal
-  accentTeal: "#4FD1C5", // Light Teal
-  accentPurple: "#7B61FF", // Deep Purple
-  textPrimary: "#FFFFFF",
-  textSecondary: "#A0AEC0",
-  inputBackground: "#1A1A1A",
-  inputBorder: "#74737a",
-};
-const LimitComponent = ({
-  label,
-  icon,
-  value,
-  setValue,
-  onChangeValueLimit,
-}) => {
-  const increment = () => {
-    setValue((prev) => {
-      const currentValue = parseInt(prev) || 0;
-      return (currentValue + 1).toString();
-    });
-  };
+import { Text, TextInput, View } from "react-native";
 
-  const decrement = () => {
-    setValue((prev) => {
-      const currentValue = parseInt(prev) || 0;
-      const newValue = Math.max(0, currentValue - 1);
-      return newValue.toString();
-    });
-  };
+import { Icon, Pressable } from "@/components/ui";
+import { fonts, makeStyles, radii } from "@/theme";
+
+/** Stepper row (`ds-stepper` in Admin31): label, editable number, − / + buttons. */
+const LimitComponent = ({ label, value, setValue, onChangeValueLimit }) => {
+  const s = useStyles();
+  const step = (delta) =>
+    setValue((prev) => String(Math.max(0, (parseInt(prev) || 0) + delta)));
+
   return (
-    <View style={styles.limitContainer}>
-      <Text style={styles.limitLabel}>{label}</Text>
-      <View style={styles.stepperWrapper}>
-        <View style={styles.iconAndValueWrapper}>
-          <View style={styles.iconContainer}>{icon}</View>
-          <View style={styles.valueTextWrapper}>
-            <TextInput
-              style={styles.valueText}
-              keyboardType="number-pad"
-              value={String(value ?? "")}
-              onChangeText={onChangeValueLimit(setValue, 4)}
-            />
-          </View>
-        </View>
-
-        <View style={styles.stepperButtons}>
-          <TouchableOpacity onPress={decrement} style={styles.stepperButton}>
-            <Ionicons
-              name="remove"
-              size={20}
-              color={ColorsBarber.dark.textColor}
-            />
-          </TouchableOpacity>
-          <View style={styles.stepperSeparator} />
-          <TouchableOpacity onPress={increment} style={styles.stepperButton}>
-            <Ionicons
-              name="add"
-              size={20}
-              color={ColorsBarber.dark.textColor}
-            />
-          </TouchableOpacity>
-        </View>
+    <View style={s.row}>
+      <Text style={s.label}>{label}</Text>
+      <View style={s.stepper}>
+        <Pressable onPress={() => step(-1)} style={s.btn} hitSlop={6} accessibilityLabel="−">
+          <Icon name="minus" size="sm" />
+        </Pressable>
+        <TextInput
+          style={s.value}
+          keyboardType="number-pad"
+          value={String(value ?? "")}
+          onChangeText={onChangeValueLimit(setValue, 4)}
+        />
+        <Pressable onPress={() => step(1)} style={s.btn} hitSlop={6} accessibilityLabel="+">
+          <Icon name="plus" size="sm" />
+        </Pressable>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
-  },
-
-  limitContainer: {
-    marginBottom: 20,
-  },
-  limitLabel: {
-    fontSize: 14,
-    color: ColorsBarber.dark.textColor,
-    marginBottom: 8,
-    fontFamily: "OldStandard-Bold",
-  },
-  stepperWrapper: {
-    flexDirection: "row",
-    backgroundColor: ColorsBarber.dark.background,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    height: 64,
-  },
-  iconAndValueWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  iconContainer: {
-    width: 84,
-  },
-
-  valueText: {
-    fontSize: 20,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    letterSpacing: 1,
-    //paddingRight: 30,
-    width: 100,
-  },
-
-  stepperButtons: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.textColor,
-    borderRadius: 8,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  stepperButton: {
-    padding: 10,
+const useStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingHorizontal: 16 },
+  label: { flex: 1, fontFamily: fonts.sans, fontSize: 16, color: colors.ink },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 4 },
+  btn: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    borderColor: colors.lineStrong,
     alignItems: "center",
     justifyContent: "center",
   },
-  stepperSeparator: {
-    width: 1,
-    height: 20,
-    backgroundColor: ColorsBarber.dark.textColor,
+  value: {
+    minWidth: 56,
+    textAlign: "center",
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 17,
+    color: colors.ink,
+    fontVariant: ["tabular-nums"],
+    paddingVertical: 4,
   },
-});
+}));
 
 export default LimitComponent;

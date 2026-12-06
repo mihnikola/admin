@@ -332,6 +332,7 @@ export const SRB_LOCALIZATION = {
     errorExist: "Email vec postoji",
   },
   SETTINGS: {
+    SECTIONS: { salon: "Salon", reservations: "Rezervacije", app: "Aplikacija" },
     EMPLOYERSPLACES: {
       success: "Zaposleni su uspešno dodeljeni na datu lokaciju",
       submit: "Sačuvaj",

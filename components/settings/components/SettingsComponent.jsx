@@ -1,74 +1,90 @@
-import { ActivityIndicator, StatusBar, StyleSheet, View } from "react-native";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
-import { FontAwesome } from "@expo/vector-icons";
 import { useEffect } from "react";
-import { ColorsBarber } from "@/constants/Colors";
-import SettingsList from "./SettingsList";
-import SettingsImageComponent from "./SettingsImageComponent";
-import SettingsAvatarComponent from "./SettingsAvatarComponent";
-import SettingsAvatarTextComponent from "./SettingsAvatarTextComponent";
-import SettingsBackgroundImageComponent from "./SettingsBackgroundImageComponent";
-import useSettings from '../hooks/useSettings';
+import { ScrollView, Text, View } from "react-native";
 
+import { PageHead, SectionHead } from "@/components/admin";
+import { Avatar, ConfirmDialog, Icon, ListGroup, ListRow, Loader, Pressable, Screen } from "@/components/ui";
+import { fonts, makeStyles } from "@/theme";
+import useSettings from "../hooks/useSettings";
+
+/** Više (Admin18): profile, grouped settings, logout. */
 export default function SettingsComponent() {
-  const { localization, isLogout, settingsOptions, fetchUserData, initials, editProfileBarber, logoutConfirmHandler, logoutCancelHandler, handlePress, isLoading, userData, setIsImageLoading } = useSettings();
+  const s = useStyles();
+  const {
+    localization,
+    isLogout,
+    settingsOptions,
+    fetchUserData,
+    editProfileBarber,
+    logoutConfirmHandler,
+    logoutCancelHandler,
+    handlePress,
+    isLoading,
+    userData,
+  } = useSettings();
+
   useEffect(() => {
     fetchUserData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor="black" barStyle="light-content" />
-      <View style={styles.imageContainer}>
-        <SettingsBackgroundImageComponent />
-        {isLoading === "fetchUserData" && (
-          <ActivityIndicator size="large" color={ColorsBarber.dark.textColor} />
-        )}
-        {!isLoading && userData?.image && (
-          <SettingsImageComponent setIsImageLoading={setIsImageLoading} editProfileBarber={editProfileBarber} image={userData?.image} />
-        )}
-        {!isLoading && initials && !userData?.image && (
-          <SettingsAvatarComponent editProfileBarber={editProfileBarber} initials={initials} />
-        )}
-        {!isLoading && (
-          <SettingsAvatarTextComponent name={userData?.name} />
-        )}
-      </View>
+    <Screen>
+      <ScrollView contentContainerStyle={s.content}>
+        <PageHead title={localization.TABS.MORE} />
 
-      <SettingsList settingsOptions={settingsOptions} handlePress={handlePress} />
+        {isLoading === "fetchUserData" && !userData ? (
+          <Loader variant="inline" />
+        ) : (
+          <Pressable onPress={editProfileBarber} style={s.profile}>
+            <Avatar uri={userData?.image} name={userData?.name} size="md" />
+            <View style={s.fill}>
+              <Text style={s.name} numberOfLines={1}>
+                {userData?.name}
+              </Text>
+              {userData?.email ? (
+                <Text style={s.email} numberOfLines={1}>
+                  {userData.email}
+                </Text>
+              ) : null}
+            </View>
+            <Icon name="pencil" size="sm" color="inkMuted" />
+          </Pressable>
+        )}
 
-      {isLogout && (
-        <SharedQuestion
-          isOpen={isLogout}
-          onClose={logoutCancelHandler}
-          onLogOut={logoutConfirmHandler}
-          icon={
-            <FontAwesome
-              name="question-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={localization.SETTINGS.LOGOUT.question}
-          buttonTextYes={localization.SETTINGS.LOGOUT.title}
-          buttonTextNo={localization.SETTINGS.LOGOUT.cancel}
-        />
-      )}
-    </View>
+        {settingsOptions.map((section) => (
+          <View key={section.id}>
+            <SectionHead title={section.title} />
+            <ListGroup>
+              {section.items.map((item) => (
+                <ListRow key={item.id} icon={item.icon} label={item.title} onPress={() => handlePress(item.route)} />
+              ))}
+            </ListGroup>
+          </View>
+        ))}
+
+        <ListGroup style={s.logout}>
+          <ListRow icon="logout" label={localization.SETTINGS.LOGOUT.title} danger onPress={() => handlePress("logout")} />
+        </ListGroup>
+      </ScrollView>
+
+      <ConfirmDialog
+        isOpen={isLogout}
+        onClose={logoutCancelHandler}
+        onConfirm={logoutConfirmHandler}
+        title={localization.SETTINGS.LOGOUT.question}
+        confirmText={localization.SETTINGS.LOGOUT.title}
+        cancelText={localization.SETTINGS.LOGOUT.cancel}
+        destructive
+      />
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-    paddingBottom: 20,
-  },
-  imageContainer: {
-    height: 250,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-    alignContent: "center",
-  },
-
-});
+const useStyles = makeStyles((colors) => ({
+  content: { paddingBottom: 32 },
+  fill: { flex: 1, minWidth: 0 },
+  profile: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 12 },
+  name: { fontFamily: fonts.sansSemiBold, fontSize: 18, color: colors.ink },
+  email: { fontFamily: fonts.sans, fontSize: 14, color: colors.inkMuted, marginTop: 2 },
+  logout: { marginTop: 24 },
+}));
