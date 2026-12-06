@@ -25,6 +25,7 @@ export default function ManagerReservation() {
     refreshHandler,
     isMessage,
     lastResponse,
+    getLimitation,
     dailyLimit,
     setDailyLimit,
     weeklyLimit,
@@ -43,12 +44,16 @@ export default function ManagerReservation() {
       ) : (
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           <Text style={s.lead}>{L.subTitle}</Text>
+          {/* saved values (the fields below hold the new ones) */}
+          <InlineNotice>
+            {`${L.info}\n`}
+            {`${L.daily} ${getLimitation?.counterDaily ?? "–"}  ·  ${L.weekly} ${getLimitation?.counterWeekly ?? "–"}  ·  ${L.monthly} ${getLimitation?.counterMonthly ?? "–"}`}
+          </InlineNotice>
           <ListGroup>
             <LimitComponent label={L.day} value={dailyLimit} setValue={setDailyLimit} onChangeValueLimit={handleNumberInput} />
             <LimitComponent label={L.week} value={weeklyLimit} setValue={setWeeklyLimit} onChangeValueLimit={handleNumberInput} />
             <LimitComponent label={L.month} value={monthlyLimit} setValue={setMonthlyLimit} onChangeValueLimit={handleNumberInput} />
           </ListGroup>
-          <InlineNotice>{L.info}</InlineNotice>
         </ScrollView>
       )}
       <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>

@@ -70,7 +70,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="(01_home)"
           options={{
-            title: localization.TABS.TODAY,
+            title: localization.TABS.HOME,
             tabBarIcon: ({ focused }) => <TabIcon name="home" focused={focused} />,
           }}
         />

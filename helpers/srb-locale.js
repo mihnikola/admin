@@ -21,7 +21,7 @@ export const SRB_LOCALIZATION = {
   },
   ADDRESERVATION: {
     add: "Dodaj rezervaciju",
-    fab: "Rezervacija",
+    new: "Nova rezervacija",
     step: (n, t) => `Korak ${n} od ${t}`,
   },
 
@@ -275,7 +275,7 @@ export const SRB_LOCALIZATION = {
       noButton: "Ne",
       confirmMessage: "Rezervacija je uspešno odbijena",
       errorMessage: "Rezervacija ne postoji",
-      info: "Rezervacija je otkazana",
+      info: "Rezervacija je odbijena",
     },
     cancelReservation: {
       errorMessage: "Greska na qstash servisu",

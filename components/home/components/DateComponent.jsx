@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { CalendarList } from "react-native-calendars";
 
-import { Fab, PageHead, SectionHead } from "@/components/admin";
-import { EmptyState, Pressable, Screen, SkeletonList } from "@/components/ui";
+import { PageHead, SectionHead } from "@/components/admin";
+import { Button, EmptyState, Pressable, Screen, SkeletonList } from "@/components/ui";
 import { useAppointment } from "@/contexts/AppointmentContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { calendarLocales } from "@/helpers/calendarLocales";
@@ -137,7 +137,18 @@ const DateComponent = () => {
   return (
     <Screen>
       <ScrollView contentContainerStyle={s.content}>
-        <PageHead title={localization.TABS.CALENDAR} />
+        <PageHead
+          title={localization.TABS.CALENDAR}
+          right={
+            // past days and Sundays cannot take a reservation (same rule as the old FAB)
+            <Button
+              size="sm"
+              title={`+ ${localization.ADDRESERVATION.new}`}
+              onPress={addReservation}
+              disabled={!validateDate()}
+            />
+          }
+        />
         <View style={{ height: calendarHeight }}>
           <CalendarList
             // the library caches its theme styles: rebuild on language or light/dark change
@@ -184,13 +195,12 @@ const DateComponent = () => {
           <EmptyState icon="calendar" title={localization.EVENTS.noSelected} />
         )}
       </ScrollView>
-      {validateDate() && <Fab icon="calendar" title={localization.ADDRESERVATION.fab} onPress={addReservation} />}
     </Screen>
   );
 };
 
 const useStyles = makeStyles((colors) => ({
-  content: { paddingBottom: 96 },
+  content: { paddingBottom: 24 },
   dayHit: { alignItems: "center", justifyContent: "center" },
   day: {
     width: 40,

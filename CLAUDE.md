@@ -98,5 +98,9 @@ changeLanguage), and API names `{nameLocal,nameEn}` go through `apiName()` (sr �
 - **2026-12-06** Added languages de/es/it/ru/el (user request): full translations (same keys as
   en, en fallback for missing keys), picker shows native names, calendar/date/price formats per
   language. Fixes: Kalendar height + theme switch, Zahtevi shows load errors, Klijenti count by title.
+- **2026-12-06** First tab is labelled "Početna" (TABS.HOME) in the nav, screen title stays "Danas".
+  Kalendar: FAB replaced by "+ Nova rezervacija" in the page head (disabled on past days/Sundays).
+  Ograničenja: notice with the saved values above the fields. Reservation detail: rejected info
+  text + approve/reject buttons as actions (not past tense), all languages.
 
 Keep this log updated after each commit.
