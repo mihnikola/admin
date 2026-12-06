@@ -10,7 +10,7 @@ import RequirementComponentItem from "./RequirementComponentItem";
 
 /** Zahtevi (Admin08): pending reservation requests. */
 export default function RequirementComponent() {
-  const { isLoading, requirements, fetchRequirements } = useRequirements();
+  const { isLoading, requirements, fetchRequirements, error } = useRequirements();
   const { localization } = useLocalization();
 
   useFocusEffect(
@@ -34,7 +34,14 @@ export default function RequirementComponent() {
           renderItem={({ item }) => <RequirementComponentItem item={item} />}
           contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={false} onRefresh={fetchRequirements} />}
-          ListEmptyComponent={<EmptyState icon="inbox" title={localization.APPOINTMENTS.error} />}
+          ListEmptyComponent={
+            // a failed request used to look like "no requests"
+            error ? (
+              <EmptyState icon="wifiOff" title={error} />
+            ) : (
+              <EmptyState icon="inbox" title={localization.APPOINTMENTS.error} />
+            )
+          }
         />
       )}
     </Screen>
