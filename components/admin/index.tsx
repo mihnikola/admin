@@ -4,7 +4,8 @@
  * Pure presentation; screens pass data and handlers.
  */
 import type { ReactNode } from "react";
-import { type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { Modal, type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/ui/BackButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -396,3 +397,46 @@ export function NextClientCardSkeleton() {
     </View>
   );
 }
+
+/** `ds-sheet`: bottom sheet on scrim with a grabber, title and content (pickers). */
+export function BottomSheet({
+  visible,
+  onClose,
+  title,
+  children,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  title?: ReactNode;
+  children: ReactNode;
+}) {
+  const s = useSheetStyles();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+      <View style={s.overlay}>
+        <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel="Close" />
+        <View style={[s.panel, { paddingBottom: 16 + insets.bottom }]}>
+          <View style={s.grabber} />
+          {title ? <Text style={s.title}>{title}</Text> : null}
+          {children}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const useSheetStyles = makeStyles((colors) => ({
+  overlay: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.scrim },
+  backdrop: { flex: 1 },
+  panel: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.lg + 4,
+    borderTopRightRadius: radii.lg + 4,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    gap: 12,
+  },
+  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong },
+  title: { ...typeScale.title, color: colors.ink, textAlign: "center" },
+}));

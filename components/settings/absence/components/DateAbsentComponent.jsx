@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, Text } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { ColorsBarber } from "@/constants/Colors";
 import DatePickerModal from './DatePickerModal';
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { Icon, Pressable } from "@/components/ui";
+import { usePickStyles } from "./TimeAbsentComponent";
 function DateAbsentComponent({
   setShowDate,
   date,
@@ -12,6 +12,7 @@ function DateAbsentComponent({
   onDateChange,
   placeholder,
 }) {
+  const s = usePickStyles();
   const { localization } = useLocalization();
   const locale = localization.code === "sr" ? "sr-Latn-RS" : "en-GB";
   const [tempDate, setTempDate] = useState(date || new Date());
@@ -52,15 +53,12 @@ function DateAbsentComponent({
 
   return (
     <>
-      <View>
-        <TouchableOpacity
-          style={styles.dateButton}
-          onPress={() => setShowDate(true)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.dateText}>{datePart || placeholder}</Text>
-        </TouchableOpacity>
-      </View>
+      <Pressable style={[s.pick, { flex: 1 }]} onPress={() => setShowDate(true)}>
+        <Icon name="calendar" size="xs" color="inkMuted" />
+        <Text style={[s.text, !datePart && s.ph]} numberOfLines={1}>
+          {datePart || placeholder}
+        </Text>
+      </Pressable>
 
       {showDate && Platform.OS === "android" && (
         <DateTimePicker
@@ -77,27 +75,5 @@ function DateAbsentComponent({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-
-  dateButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center", // Centriramo sadržaj (ili 'space-between' ako imaš ikonicu)
-    height: 40,               // Fiksna visina (prilagodi po želji, npr. 45, 50, 55)
-    width: "100%",            // Ili fiksna širina u pikselima, npr. 250, ali width: "100%" uz marginHorizontal lepo popunjava kolonu
-    paddingHorizontal: 10,
-    backgroundColor: ColorsBarber.dark.item,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    borderRadius: 15,
-  },
-  dateText: {
-    fontSize: 15,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Regular",
-    textAlign: "center",     
-  },
-});
 
 export default DateAbsentComponent;
