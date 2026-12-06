@@ -51,19 +51,21 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.data && error.response.data.message) {
-      if (error.response.data?.code === "UNAUTHORIZED_TOKEN") {
+    if (error.response?.data?.message) {
+      if (error.response.data.code === "UNAUTHORIZED_TOKEN") {
         showGlobalMessage({
           type: "UNAUTHORIZED_TOKEN",
         });
       }
-      if (error.response?.data?.code === "ACCOUNT_DELETED") {
+      if (error.response.data.code === "ACCOUNT_DELETED") {
         showGlobalMessage({
           type: "ACCOUNT_DELETED",
         });
       }
-      return Promise.reject(error);
     }
+    // Always reject: network/config errors (no response) used to resolve as `undefined`,
+    // which surfaced as "Cannot read property 'data' of undefined" and hid the real cause.
+    return Promise.reject(error);
   },
 );
 
