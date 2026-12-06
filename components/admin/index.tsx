@@ -4,10 +4,13 @@
  * Pure presentation; screens pass data and handlers.
  */
 import type { ReactNode } from "react";
-import { Modal, type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { Modal, ScrollView, type StyleProp, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/ui/BackButton";
+import { Button } from "@/components/ui/Button";
+import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { Radio } from "@/components/ui/Radio";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Pressable } from "@/components/ui/Pressable";
@@ -440,3 +443,42 @@ const useSheetStyles = makeStyles((colors) => ({
   grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong },
   title: { ...typeScale.title, color: colors.ink, textAlign: "center" },
 }));
+
+/** Single-choice list in a bottom sheet (`ds-sheet` + radios) with an OK button. */
+export function ChoiceSheet<T extends { _id: string }>({
+  visible,
+  onClose,
+  title,
+  items,
+  selectedId,
+  getLabel,
+  onSelect,
+  okText,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  title?: ReactNode;
+  items: T[] | undefined;
+  selectedId?: string;
+  getLabel: (item: T) => ReactNode;
+  onSelect: (item: T) => void;
+  okText: ReactNode;
+}) {
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={title}>
+      <ScrollView style={{ maxHeight: 340 }}>
+        <ListGroup style={{ marginHorizontal: 0 }}>
+          {(items ?? []).map((item) => (
+            <ListRow
+              key={item._id}
+              label={getLabel(item)}
+              onPress={() => onSelect(item)}
+              right={<Radio selected={item._id === selectedId} />}
+            />
+          ))}
+        </ListGroup>
+      </ScrollView>
+      <Button title={okText} onPress={onClose} />
+    </BottomSheet>
+  );
+}

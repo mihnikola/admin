@@ -1,258 +1,73 @@
-import { FontAwesome } from "@expo/vector-icons";
-import React, { useState } from "react";
-import {
-  FlatList,
-  Image,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import useBarbers from "../hooks/useBarbers";
-import Loader from "../../../../shared-components/Loader";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { ColorsBarber } from "@/constants/Colors";
-import FloatingButton from "../../sharedComponents/FloatingButton";
 import { router } from "expo-router";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { getInitialsName } from "@/helpers";
+import { useState } from "react";
+import { FlatList, Text, View } from "react-native";
+
+import { SubHeader } from "@/components/admin";
+import { Avatar, Card, EmptyState, Icon, MessageDialog, Screen, SkeletonList } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { fonts, makeStyles } from "@/theme";
+import FloatingButton from "../../sharedComponents/FloatingButton";
 import SearchInputComponent from "../../sharedComponents/SearchInputComponent";
-import withKeyboardAvoid from "@/wrapper/WrapperKeyboard";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import useBarbers from "../hooks/useBarbers";
 
+/** Tim (Admin22): searchable staff list; removed staff shown dimmed. */
 const BarbersList = () => {
+  const s = useStyles();
   const { localization } = useLocalization();
-  const {
-    isLoading,
-    error,
-    isMessage,
-    setIsMessage,
-    setMessage,
-    message,
-    barbersData,
-    confirmHandler,
-    startEditing,
-  } = useBarbers();
-
-  const [isError, setIsError] = useState(null);
+  const { isLoading, isMessage, message, barbersData, confirmHandler, startEditing } = useBarbers();
   const [search, setSearch] = useState("");
 
-  const filterDataBarber = barbersData.filter((barber) =>
-    barber.name.toLowerCase().includes(search.toLowerCase()),
-  );
-  const cancelHandler = () => {
-    setIsError(null);
-  };
-
-  const addServiceRouter = () => {
-    router.push("/(tabs)/(03_settings)/addBarbers");
-  };
+  const filterDataBarber = barbersData.filter((barber) => barber.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <View style={styles.container}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          marginTop: 30,
-          marginLeft: 10,
-          marginBottom: 20,
-        }}
-      >
-        <SharedBackButton onPress={router.back} absolutePosition={false} />
-
-        <Text style={styles.subTitle}>{localization.BARBERS.listBarbers}</Text>
-      </View>
-      <View style={styles.searchInputContainer}>
+    <Screen mode="keyboard">
+      <SubHeader title={localization.BARBERS.listBarbers} />
+      <View style={s.search}>
         <SearchInputComponent search={search} setSearch={setSearch} />
       </View>
-      {isLoading === "get" && <Loader />}
-
-      {isLoading !== "get" && (
+      {isLoading === "get" ? (
+        <SkeletonList count={6} />
+      ) : (
         <FlatList
           data={filterDataBarber}
-          keyExtractor={(item) => item._id}
-          renderItem={({ item }) => {
-            const initials = getInitialsName(item.name);
-
-            return (
-              <TouchableOpacity
-                onPress={() => startEditing(item)}
-                style={[styles.barberItem, item.deletedAt && styles.deletedAt]}
-              >
-                <View style={{ flexDirection: "row" }}>
-                  {item.image && (
-                    <View>
-                      <Image
-                        source={{ uri: item.image }}
-                        style={styles.image}
-                      />
-                    </View>
-                  )}
-
-                  {!item.image && (
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>{initials}</Text>
-                    </View>
-                  )}
-
-                  <View style={{ marginLeft: 10 }}>
-                    <View>
-                      <Text style={styles.serviceText}>{item.name}</Text>
-                    </View>
-                    {item?.seniority?.title && (
-                      <View>
-                        <Text style={styles.serviceText}>
-                          {item?.seniority?.title}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                </View>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Text style={styles.editHint}>
-                    <FontAwesome
-                      name="edit"
-                      size={24}
-                      color={ColorsBarber.dark.textColor}
-                    />
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          }}
+          keyExtractor={(item) => String(item._id)}
+          contentContainerStyle={s.list}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={<EmptyState icon="contacts" title={localization.CLIENTS.error} />}
+          renderItem={({ item }) => (
+            <Card onPress={() => startEditing(item)} style={[s.row, item.deletedAt && s.removed]}>
+              <Avatar uri={item.image} name={item.name} size="sm" />
+              <View style={s.body}>
+                <Text style={s.name} numberOfLines={1}>
+                  {item.name}
+                </Text>
+                {item?.seniority?.title ? <Text style={s.meta}>{item.seniority.title}</Text> : null}
+              </View>
+              <Icon name="chevronRight" size="sm" color="inkMuted" />
+            </Card>
+          )}
         />
       )}
-      <FloatingButton onPress={addServiceRouter} />
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmHandler}
-          onConfirm={confirmHandler}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {isError?.length > 0 && (
-        <SharedMessage
-          isOpen={isError?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={cancelHandler}
-          onConfirm={cancelHandler}
-          buttonText="Ok"
-          title={isError}
-        />
-      )}
-    </View>
+      <FloatingButton onPress={() => router.push("/(tabs)/(03_settings)/addBarbers")} />
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={confirmHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+    </Screen>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 24,
-    backgroundColor: ColorsBarber.dark.background,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-    position: "relative",
-  },
-  avatarText: {
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-  },
-  searchInputContainer: {
-    marginBottom: 10,
-    marginHorizontal: 12,
-  },
+const useStyles = makeStyles((colors) => ({
+  search: { paddingHorizontal: 16, paddingBottom: 8 },
+  list: { paddingBottom: 96, flexGrow: 1 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  removed: { opacity: 0.5 },
+  body: { flex: 1, minWidth: 0 },
+  name: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
+  meta: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted, marginTop: 2 },
+}));
 
-  title: {
-    fontSize: 22,
-    fontFamily: "OldStandard-Bold",
-    color: ColorsBarber.dark.textColor,
-    marginBottom: 10,
-  },
-  image: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
-  },
-  subTitle: {
-    fontSize: 18,
-    color: ColorsBarber.dark.textColor,
-    textAlign: "center",
-    alignSelf: "center",
-    alignItems: "center",
-    width: "80%",
-    fontFamily: "OldStandard-Bold",
-  },
-  input: {
-    backgroundColor: "#1e1e1e",
-    color: "#fff",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 8,
-  },
-  button: {
-    backgroundColor: "rgb(0, 0, 0)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-    marginTop: 5,
-  },
-  cancelButton: {
-    backgroundColor: "#525252",
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  deletedAt: {
-    backgroundColor: "#000000",
-    opacity: 0.4,
-  },
-  barberItem: {
-    backgroundColor: ColorsBarber.dark.item,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 20,
-    borderRadius: 8,
-    marginBottom: 10,
-    marginHorizontal: 15,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-  },
-  serviceText: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 15,
-    fontFamily: "OldStandard-Bold",
-  },
-  editHint: {
-    fontSize: 12,
-    color: "#aaa",
-    padding: 8,
-  },
-});
-export default withKeyboardAvoid(BarbersList);
+export default BarbersList;
