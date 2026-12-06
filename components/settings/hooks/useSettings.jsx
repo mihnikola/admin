@@ -32,9 +32,7 @@ const useSettings = () => {
         });
     };
 
-
-
-
+    return { isLogout, settingsOptions, fetchUserData, localization, editProfileBarber, logoutConfirmHandler, logoutCancelHandler, handlePress, isLoading, userData };
 }
 
 export default useSettings;
