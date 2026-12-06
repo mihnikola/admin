@@ -52,7 +52,7 @@ export default function ClientsScreen() {
 
   return (
     <Screen>
-      <PageHead title={localization.TABS.CLIENTS} count={clients.length} />
+      <PageHead title={localization.TABS.CLIENTS} sub={clients.length ? localization.CLIENTS.count(clients.length) : undefined} />
       <View style={s.search}>
         <SearchInputComponent search={search} setSearch={setSearch} />
       </View>

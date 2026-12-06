@@ -94,6 +94,7 @@ export const DE_LOCALIZATION = {
     error: "Fehler beim Laden der Firmendaten...",
   },
   CLIENTS: {
+    count: (n) => `${n} ${n === 1 ? "Kunde" : "Kunden"}`,
     changeColor: "Farbe wurde erfolgreich aktualisiert",
     addColor: "Farbe wurde erfolgreich hinzugefügt",
     search: "Suchen...",

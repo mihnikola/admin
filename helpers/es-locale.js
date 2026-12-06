@@ -94,6 +94,7 @@ export const ES_LOCALIZATION = {
     error: "Error al cargar los datos de la empresa...",
   },
   CLIENTS: {
+    count: (n) => `${n} ${n === 1 ? "cliente" : "clientes"}`,
     changeColor: "Color actualizado correctamente",
     addColor: "Color añadido correctamente",
     search: "Buscar...",

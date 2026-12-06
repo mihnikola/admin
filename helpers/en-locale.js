@@ -93,6 +93,7 @@ export const ENG_LOCALIZATION = {
     error: "Error while fetching company data...",
   },
   CLIENTS: {
+    count: (n) => `${n} ${n === 1 ? "client" : "clients"}`,
     changeColor: "Color is successfully updated",
     addColor: "Color is successfully added",
     search: "Search...",

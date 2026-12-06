@@ -60,6 +60,11 @@ export const SRB_LOCALIZATION = {
     error: "Greška prilikom uzimanja podataka o kompaniji...",
   },
   CLIENTS: {
+    count: (n) => {
+      const n10 = n % 10, n100 = n % 100;
+      const form = n10 === 1 && n100 !== 11 ? 0 : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 1 : 2;
+      return `${n} ${["klijent", "klijenta", "klijenata"][form]}`;
+    },
     changeColor: "Boja je uspešno promenjena",
     addColor: "Boja je uspešno uneta",
     search: "Pretraži...",
