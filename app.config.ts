@@ -2,6 +2,16 @@ import { ExpoConfig, ConfigContext } from "@expo/config";
 
 const APP_VERSION = '1.1.9';
 
+/**
+ * Brand (look) of this build: `EXPO_PUBLIC_BRAND=atelier npx expo start` / EAS env. Default gentleman.
+ * The app reads it from `extra.brand` (theme/brands). Splash backgrounds = the brand's bg tokens.
+ */
+const BRAND = process.env.EXPO_PUBLIC_BRAND === "atelier" ? "atelier" : "gentleman";
+const SPLASH_BG = {
+  gentleman: { light: "#F5F4F1", dark: "#0F0F0F" },
+  atelier: { light: "#FBF6F1", dark: "#1A1215" },
+}[BRAND];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Barber Admin",
@@ -34,9 +44,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         "image": "./assets/images/admin.png",
         "resizeMode": "contain",
-        "backgroundColor": "#000000",
+        "backgroundColor": SPLASH_BG.light,
         "dark": {
-          "backgroundColor": "#000000",
+          "backgroundColor": SPLASH_BG.dark,
           "image": "./assets/images/admin.png",
         },
         "imageWidth": 200,
@@ -67,6 +77,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     reactCompiler: true,
   },
   extra: {
+    brand: BRAND,
     eas: {
       projectId: "fcd5681e-4fac-41b4-9334-d272ee972954",
     },

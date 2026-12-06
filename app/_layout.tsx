@@ -2,88 +2,73 @@ import AppInitialized from "@/components/wrapper/AppInitialized";
 import NoInternetModal from "@/shared-components/InternetModal";
 import useInternetGuard from "@/services/useInternetGuard";
 import { useFonts } from "expo-font";
-import { ColorsBarber } from "@/constants/Colors";
-import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
+import { useMemo } from "react";
 
-// SplashScreen.preventAutoHideAsync();
+import { fontAssets, ThemeProvider, useTheme } from "@/theme";
 
-const BarberTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: ColorsBarber.dark.background,
-  },
+/**
+ * Legacy font aliases, kept only while screens still use `fontFamily: "OldStandard-*"`.
+ * They always pointed at Barlow Condensed. Remove once every screen uses `typeScale` / `fonts`.
+ */
+const legacyFonts = {
+  "OldStandard-Regular": require("@/assets/fonts/BarlowCondensed-Regular.ttf"),
+  "OldStandard-Bold": require("@/assets/fonts/BarlowCondensed-Bold.ttf"),
+  "OldStandard-Italic": require("@/assets/fonts/BarlowCondensed-Italic.ttf"),
 };
 
+/** Theme first: everything below (incl. the root stack) reads colors from it. */
 export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootStack />
+    </ThemeProvider>
+  );
+}
+
+function RootStack() {
+  const { colors, scheme } = useTheme();
   const isConnected = useInternetGuard();
+  const [loaded, error] = useFonts({ ...fontAssets, ...legacyFonts });
 
-
-   const [loaded, error] = useFonts({
-    "OldStandard-Regular": require("@/assets/fonts/BarlowCondensed-Regular.ttf"),
-    "OldStandard-Bold": require("@/assets/fonts/BarlowCondensed-Bold.ttf"),
-    "OldStandard-Italic": require("@/assets/fonts/BarlowCondensed-Italic.ttf"),
-  });
+  const navigationTheme = useMemo(() => {
+    const base = scheme === "dark" ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: colors.bg,
+        card: colors.surface,
+        text: colors.ink,
+        border: colors.line,
+        primary: colors.accent,
+      },
+    };
+  }, [colors, scheme]);
 
   if (!loaded && !error) {
     return null;
   }
   return (
-    <ThemeProvider value={BarberTheme}>
+    <NavigationThemeProvider value={navigationTheme}>
       <AppInitialized>
         <NoInternetModal visible={!isConnected} />
 
         <Stack
           screenOptions={{
             headerShown: false,
-            headerStyle: {
-              backgroundColor: ColorsBarber.dark.background,
-            },
-            contentStyle: {
-              backgroundColor: ColorsBarber.dark.background, // Fiksira pozadinu celog Stack-a
-            },
+            headerStyle: { backgroundColor: colors.bg },
+            headerTintColor: colors.ink,
+            contentStyle: { backgroundColor: colors.bg },
           }}
         >
-          <Stack.Screen
-            name="index"
-            options={{
-              title: "",
-              headerShown: false,
-              headerStyle: {
-                backgroundColor: ColorsBarber.dark.background,
-              },
-              animation: "none",
-            }}
-          />
-          <Stack.Screen
-            name="introScreen"
-            options={{
-              title: "",
-              headerShown: true,
-              headerStyle: {
-                backgroundColor: ColorsBarber.dark.background,
-              },
-              headerTintColor: "white",
-            }}
-          />
-
-          <Stack.Screen
-            name="(tabs)"
-            options={{
-              title: "",
-              headerShown: false,
-              animation: "none", // Onemogućava crni blic tokom preusmeravanja na tabove
-            }}
-          />
-          <Stack.Screen
-            name="(z_auth)"
-            options={{
-              title: "",
-              headerShown: false,
-            }}
-          />
+          <Stack.Screen name="index" options={{ title: "", headerShown: false, animation: "none" }} />
+          <Stack.Screen name="introScreen" options={{ title: "", headerShown: true }} />
+          {/* animation none: no black flash while redirecting into the tabs */}
+          <Stack.Screen name="(tabs)" options={{ title: "", headerShown: false, animation: "none" }} />
+          <Stack.Screen name="(z_auth)" options={{ title: "", headerShown: false }} />
         </Stack>
       </AppInitialized>
-    </ThemeProvider>
+    </NavigationThemeProvider>
   );
 }
