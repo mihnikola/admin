@@ -192,6 +192,9 @@ export const SRB_LOCALIZATION = {
     question: "Da li ste sigurni da želite da izbrišete uslugu?",
     confirmButton: "Ok",
     notFound:"Usluge nisu dostupne",
+    addPhoto: "Dodaj fotografiju",
+    newService: "Nova usluga",
+    editService: "Izmena usluge",
     notFoundCategory:"Kategorije nisu dostupne"
   },
   DATE: {

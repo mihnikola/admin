@@ -1,77 +1,32 @@
-import { FontAwesome } from "@expo/vector-icons";
-import { StyleSheet, Text } from "react-native";
-import { View } from "react-native";
-import { ColorsBarber } from "@/constants/Colors";
+import { Text, View } from "react-native";
+
+import { Card, Icon, Pressable, Radio } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { fonts, makeStyles } from "@/theme";
 
+/** Category row (Admin21): select radio + name, edit button. */
 const CategoryItem = ({ item, checkHandler, startEditing, selectedItem }) => {
-    const { localization } = useLocalization();
-    return (
-        <View style={styles.serviceItem}>
-            <View
-                style={{ flexDirection: "row", gap: 10, alignItems: "center" }}
-            >
-                <TouchableOpacity onPress={() => checkHandler(item)}>
-                    <FontAwesome
-                        name={
-                            selectedItem?._id === item?._id
-                                ? "check-circle"
-                                : "circle-o"
-                        }
-                        size={28}
-                        color={ColorsBarber.dark.textColor}
-                    />
-                </TouchableOpacity>
-                <View>
-                    <Text style={styles.serviceTextName}>{localization.code === 'en' ? item.name.nameEn : item.name.nameLocal}</Text>
-                </View>
-            </View>
+  const s = useStyles();
+  const { localization } = useLocalization();
+  const selected = selectedItem?._id === item?._id;
+  return (
+    <Card onPress={() => checkHandler(item)} style={[s.row, selected && s.on]}>
+      <Radio selected={selected} />
+      <View style={s.body}>
+        <Text style={s.name}>{localization.code === "en" ? item.name.nameEn : item.name.nameLocal}</Text>
+      </View>
+      <Pressable onPress={() => startEditing(item)} hitSlop={12} accessibilityLabel="Edit">
+        <Icon name="pencil" size="sm" color="inkMuted" />
+      </Pressable>
+    </Card>
+  );
+};
 
-            <TouchableOpacity
-                style={styles.editHint}
-                onPress={() => startEditing(item)}
-                hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-            >
-                <FontAwesome
-                    name="edit"
-                    size={28}
-                    color={ColorsBarber.dark.textColor}
-                />
-            </TouchableOpacity>
-        </View>
-    )
-}
-
-const styles = StyleSheet.create({
-
-    serviceItem: {
-        backgroundColor: ColorsBarber.dark.item,
-        flexDirection: "row",
-        justifyContent: "space-between",
-        borderWidth: 1,
-        borderColor: ColorsBarber.dark.inActiveTextColor,
-        padding: 10,
-        borderRadius: 8,
-        marginHorizontal: 12,
-        marginBottom: 10,
-        alignContent: "center",
-        alignItems: "center",
-    },
-    serviceText: {
-        color: ColorsBarber.dark.textColor,
-        fontFamily: "OldStandard-Bold",
-        fontSize: 15,
-    },
-    serviceTextName: {
-        color: ColorsBarber.dark.textColor,
-        fontFamily: "OldStandard-Bold",
-
-        fontSize: 14,
-        flexWrap: "wrap",
-        flexShrink: 1,
-        maxWidth: 200,
-    },
-});
+const useStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5, borderColor: colors.transparent },
+  on: { borderColor: colors.primary },
+  body: { flex: 1, minWidth: 0 },
+  name: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
+}));
 
 export default CategoryItem;

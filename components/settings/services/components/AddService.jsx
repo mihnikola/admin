@@ -1,22 +1,21 @@
-import { FontAwesome } from "@expo/vector-icons";
-import React, {  useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import ImageCompress from "../../sharedComponents/ImageCompress";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
 import { router, useLocalSearchParams } from "expo-router";
-import ServiceInput from "./ServiceInput";
-import SharedButtonRejected from "@/shared-components/SharedButtonRejected";
-import SharedButtonApproved from "@/shared-components/SharedButtonApproved";
-import { ColorsBarber } from "@/constants/Colors";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
-import CategoryComponent from './CategoryComponent';
-import Loader from "@/shared-components/Loader";
-import withKeyboardAvoid from "@/wrapper/WrapperKeyboard";
+import { useEffect, useRef, useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SubHeader } from "@/components/admin";
+import { Button, Card, ConfirmDialog, Icon, MessageDialog, Screen, Skeleton } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import { makeStyles } from "@/theme";
+import ImageCompress from "../../sharedComponents/ImageCompress";
+import CategoryComponent from "./CategoryComponent";
+import ServiceInput from "./ServiceInput";
+
+/** Usluga forma (Admin20): photo, names, price, duration, category; save / delete. */
 const AddService = () => {
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const params = useLocalSearchParams();
   const { id } = params;
@@ -205,273 +204,122 @@ const AddService = () => {
 
 
   return (
-
- <ScrollView
-      keyboardDismissMode="interactive"
-      style={styles.container}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 30,
-          marginHorizontal: 15,
-        }}
-      >
-        <View>
-          <SharedBackButton
-            onPress={router.back}
-            absolutePosition={false}
-          />
+    <Screen mode="keyboard">
+      <SubHeader title={id ? localization.SERVICES.editService : localization.SERVICES.newService} />
+      {isLoading === "getServiceData" ? (
+        <View style={s.skel}>
+          <Skeleton width={120} height={120} radius={16} style={{ alignSelf: "center" }} />
+          <Skeleton height={56} radius={8} />
+          <Skeleton height={56} radius={8} />
+          <Skeleton height={56} radius={8} />
         </View>
-      </View>
-      {isLoading === "getServiceData" && <Loader />}
-      {isLoading !== "getServiceData" &&
-        <View style={{ flex: 1 }}>
-          <View style={styles.containerImage}>
-            <ImageCompress
-              handlePickImage={selectedImgHandler}
-              imageValue={changedImg}
-              setImageValue={setChangedImg}
-            />
-          </View>
-          <ServiceInput
-            icon="scissors"
-            label={localization.SERVICES.serviceNameSr}
-            value={nameLocal}
-            onChangeText={setNameLocal}
-            onSubmitEditing={() => refNameEng.current.focus()}
-            ref={refNameLocal}
-            returnKeyType="next"
-          />
-          <View
-            onLayout={(e) => {
-              nameLocalLayout.current = e.nativeEvent.layout.y;
-            }}
-          >
+      ) : (
+        <ScrollView ref={scrollRef} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+          <ImageCompress handlePickImage={selectedImgHandler} imageValue={changedImg} setImageValue={setChangedImg} />
+          <Card style={s.form}>
             <ServiceInput
               icon="scissors"
-              label={localization.SERVICES.serviceNameEn}
-              value={nameEn}
-              onChangeText={setNameEn}
-              ref={refNameEng}
+              label={localization.SERVICES.serviceNameSr}
+              value={nameLocal}
+              onChangeText={setNameLocal}
+              onSubmitEditing={() => refNameEng.current.focus()}
+              ref={refNameLocal}
               returnKeyType="next"
-              onSubmitEditing={() => {
-                refPrice.current?.focus();
-                scrollRef.current?.scrollTo({
-                  y: nameLocalLayout.current - 20,
-                  animated: true,
-                });
-              }}
             />
-          </View>
-          <View
-            onLayout={(e) => {
-              priceLayout.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <ServiceInput
-              icon="money"
-              label={localization.SERVICES.servicePrice}
-              value={price}
-              onChangeText={handleNumberInput}
-              keyboardType="numeric"
-              onSubmitEditing={() => {
-                refDuration.current?.focus();
-                scrollRef.current?.scrollTo({
-                  y: nameLocalLayout.current - 20,
-                  animated: true,
-                });
-              }}
-              setValue={setPrice}
-              ref={refPrice}
-            />
-          </View>
-          <View
-            onLayout={(e) => {
-              durationLayout.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <ServiceInput
-              icon="history"
-              label={localization.SERVICES.serviceDuration}
-              value={duration}
-              keyboardType="numeric"
-              onChangeText={handleNumberInput}
-              setValue={setDuration}
-              ref={refDuration}
-            />
-          </View>
-
-          {id && <CategoryComponent
-            modalHandler={redirectHandler}
-            label={localization.SETTINGS.LOCATIONSBARBERS.category}
-            selected={categoryName}
-          />}
-
-        </View>
-
-      }
-      {isLoading !== 'getServiceData' &&
-        <View style={[styles.btnContainer, id && styles.btnGap]}>
-          <SharedButtonApproved
+            <View onLayout={(e) => { nameLocalLayout.current = e.nativeEvent.layout.y; }}>
+              <ServiceInput
+                icon="scissors"
+                label={localization.SERVICES.serviceNameEn}
+                value={nameEn}
+                onChangeText={setNameEn}
+                ref={refNameEng}
+                returnKeyType="next"
+                onSubmitEditing={() => refPrice.current?.focus()}
+              />
+            </View>
+            <View onLayout={(e) => { priceLayout.current = e.nativeEvent.layout.y; }}>
+              <ServiceInput
+                icon="money"
+                label={localization.SERVICES.servicePrice}
+                value={price}
+                onChangeText={handleNumberInput}
+                keyboardType="numeric"
+                onSubmitEditing={() => refDuration.current?.focus()}
+                setValue={setPrice}
+                ref={refPrice}
+              />
+            </View>
+            <View onLayout={(e) => { durationLayout.current = e.nativeEvent.layout.y; }}>
+              <ServiceInput
+                icon="history"
+                label={localization.SERVICES.serviceDuration}
+                value={duration}
+                keyboardType="numeric"
+                onChangeText={handleNumberInput}
+                setValue={setDuration}
+                ref={refDuration}
+              />
+            </View>
+            {id ? (
+              <CategoryComponent
+                modalHandler={redirectHandler}
+                label={localization.SETTINGS.LOCATIONSBARBERS.category}
+                selected={categoryName}
+              />
+            ) : null}
+          </Card>
+        </ScrollView>
+      )}
+      {isLoading !== "getServiceData" && (
+        <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+          <Button
             onPress={addService}
             loading={isLoading === "addEdit"}
-            // disabled={!validationData(id)}
             disabled={!isValid}
-            text={
-              editingId
-                ? localization.SERVICES.saveChanges
-                : localization.SERVICES.continue
-            }
+            title={editingId ? localization.SERVICES.saveChanges : localization.SERVICES.continue}
           />
-          {id && (
-            <SharedButtonRejected
+          {id ? (
+            <Button
+              variant="danger"
               onPress={() => removeQuestion(id)}
               loading={isLoading === "remove"}
-              text={localization.SERVICES.removeBtn}
+              title={localization.SERVICES.removeBtn}
             />
-          )}
+          ) : null}
         </View>
-      }
-
-
-
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmMessageHandler}
-          onConfirm={confirmMessageHandler}
-          buttonText="Ok"
-          title={message}
-        />
       )}
-      {isRemove && (
-        <SharedQuestion
-          isOpen={isRemove}
-          onClose={removeCancelHandler}
-          onLogOut={removeConfirmHandler}
-          icon={
-            <FontAwesome
-              name="question-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={localization.SERVICES.question}
-          buttonTextYes={localization.SERVICES.confirmButton}
-          buttonTextNo={localization.SERVICES.cancel}
-        />
-      )}
-      {error?.length > 0 && (
-        <SharedMessage
-          isOpen={error?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmErrorMessageHandler}
-          onConfirm={confirmErrorMessageHandler}
-          buttonText="Ok"
-          title={error}
-        />
-      )}
-      </ScrollView>
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={confirmMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+      <ConfirmDialog
+        isOpen={!!isRemove}
+        onClose={removeCancelHandler}
+        onConfirm={removeConfirmHandler}
+        title={localization.SERVICES.question}
+        confirmText={localization.SERVICES.confirmButton}
+        cancelText={localization.SERVICES.cancel}
+        destructive
+      />
+      <MessageDialog
+        isOpen={error?.length > 0}
+        icon={<Icon name="close" size={48} color="danger" />}
+        onConfirm={confirmErrorMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={error}
+      />
+    </Screen>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  containerImage: {
-    alignContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  errorLoading: {
-    marginTop: 100,
-    alignContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-    backgroundColor: ColorsBarber.dark.background,
-    height: "100%",
-  },
-  btnContainer: {
-    flexDirection: "column",
-    marginBottom: 20
-  },
-  btnGap: { gap: 10 },
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 10,
-  },
-  image: {
-    width: 60,
-    height: 60,
-  },
-  subTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#fff",
-    marginTop: 20,
-    marginBottom: 10,
-  },
-  input: {
-    backgroundColor: ColorsBarber.dark.item,
-    color: ColorsBarber.dark.textColor,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 8,
-  },
-  button: {
-    backgroundColor: "rgb(0, 0, 0)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-    marginTop: 5,
-  },
-  cancelButton: {
-    backgroundColor: "#525252",
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  serviceItem: {
-    backgroundColor: "#2a2a2a",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 20,
-    borderRadius: 8,
-    marginBottom: 10,
-  },
-  serviceText: {
-    color: "#fff",
-    fontSize: 15,
-  },
-  editHint: {
-    fontSize: 12,
-    color: "#aaa",
-    padding: 8,
-  },
-});
-export default withKeyboardAvoid(AddService);
+const useStyles = makeStyles(() => ({
+  content: { paddingBottom: 24 },
+  skel: { padding: 16, gap: 12 },
+  form: { padding: 0, overflow: "hidden" },
+  foot: { paddingHorizontal: 16, paddingTop: 8, gap: 8 },
+}));
+
+export default AddService;

@@ -242,6 +242,9 @@ export const ENG_LOCALIZATION = {
     question: "Do you want to delete this service?",
     confirmButton: "Ok",
     notFound: "Services are not available",
+    addPhoto: "Add photo",
+    newService: "New service",
+    editService: "Edit service",
     notFoundCategory: "Categories are not available"
   },
   DETAILS: {
