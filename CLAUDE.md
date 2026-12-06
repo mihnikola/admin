@@ -70,9 +70,25 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
   `(requests)` with pending-count badge (from HomeDataContext) · Klijenti `(02_clients)` · Više
   `(03_settings)`. Folder names of old groups kept on purpose (~30 pathnames use them); tab order
   comes from `app/(tabs)/_layout.tsx`. Not done: hiding Zahtevi when approval is automatic.
-- **Next:** redesign screens, in order: auth (Admin01/02) → Danas, Kalendar,
-  Detalj rezervacije, Zahtevi → Klijenti → Više + settings screens. Waiting for the user's go
-  (they were testing login).
-- Known: `assets/images/homeImage.png` (4.2 MB) still used by the old home screen — delete when Danas replaces it.
+- **2026-12-06** `0a164d4` auth (Admin01/02). Then all screens redesigned in one pass
+  (`ba0bebf`…`7f23162`): Danas, Zahtevi, Detalj rezervacije, Kalendar (agenda + FAB), Nova
+  rezervacija 1-3, Više (grouped), Jezik, Ograničenja, Odobravanje, Klijenti + profil, Odsustva
+  (+ time/date sheets), Usluge/Kategorije/forma, Tim (list, form, remove, usluge), Lokacije
+  (list, form + hours + danger zone, address search, tim na lokaciji), splash, InternetModal,
+  GlobalErrorHandler. Logic/API calls untouched; only render + styles.
+- Admin building blocks live in `components/admin` (PageHead, SubHeader, SectionHead,
+  NextClientCard(+Skeleton), DateTile, CountPill, InlineNotice, Fab, StatTiles, InfoRow,
+  BottomSheet, ChoiceSheet). Loading states use **skeletons** (`Skeleton`, `SkeletonRow`,
+  `SkeletonList` in the UI kit) instead of spinners — user's request.
+- `lib/dates.ts`: month/weekday labels without Intl (Hermes). Locale additions in
+  `helpers/srb-locale.js` / `en-locale.js` (HOME.nextClient…, ADDRESERVATION.step(n,t), SETTINGS.SECTIONS…).
+- Lint: 31 errors → 21 (remaining are pre-existing setState-in-effect / undefined vars in hooks).
+- **Not redesigned, unreachable from UI** (no navigation leads there; awaiting user decision to
+  delete): `(01_home)/locations`, `(03_settings)/removeLocation`, `locationBarbers`,
+  `locationManagement`, `barbersServices`, `app/introScreen` (+ `components/Custom`,
+  `components/initialComponents`). They are the last users of `ColorsBarber`, OldStandard fonts
+  and `shared-components/Shared*` — delete them and those go too.
+- Not done: theme-mode switch UI (light/dark/system) — would be a new feature; hiding Zahtevi tab
+  when approval is automatic.
 
 Keep this log updated after each commit.

@@ -1,14 +1,13 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalError } from "@/contexts/GlobalErrorContext";
 import { useState } from "react";
-import { SharedLoader } from "./SharedLoader";
-import { SharedMessage } from "./SharedMessage";
-import { FontAwesome } from "@expo/vector-icons";
-import { ColorsBarber } from "@/constants/Colors";
+import { Icon, Loader, MessageDialog } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 const GlobalErrorHandler = () => {
   const { error, hideError } = useGlobalError();
   const { logoutHandler, logoutUnAuthorizedUser } = useAuth();
+  const { localization } = useLocalization();
   const [loading, setLoading] = useState<"logout" | null>(null);
 
   const logoutConfirm = async () => {
@@ -39,23 +38,16 @@ const GlobalErrorHandler = () => {
   if (!error) return null;
 
   if (loading === "logout") {
-    return <SharedLoader isOpen={loading === "logout"} />;
+    return <Loader variant="overlay" visible />;
   }
 
   return (
-    <SharedMessage
+    <MessageDialog
       isOpen={!!error}
       title={error?.title}
-      buttonText="OK"
-      icon={
-        <FontAwesome
-          name={"close"}
-          size={64}
-          color={ColorsBarber.dark.textColor}
-        />
-      }
+      buttonText={localization.BUTTONS.ok}
+      icon={<Icon name="close" size={48} color="danger" />}
       onConfirm={logoutConfirm}
-      onClose={logoutConfirm}
     />
   );
 };

@@ -1,4 +1,4 @@
-import { ColorsBarber } from "@/constants/Colors";
+import { useTheme } from "@/theme";
 import { Stack } from "expo-router";
 
 const headerOptionsFalse = {
@@ -6,12 +6,13 @@ const headerOptionsFalse = {
 };
 
 export default function RootLayoutBarbers() {
+  const { colors } = useTheme();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         contentStyle: {
-          backgroundColor: ColorsBarber.dark.background, // Fiksira pozadinu same tranzicije
+          backgroundColor: colors.bg, // background during the push transition
         },
       }}
     >
