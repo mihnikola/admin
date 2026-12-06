@@ -20,6 +20,11 @@ export const ENG_LOCALIZATION = {
   },
   code: "en",
   HOME: {
+    now: "Now",
+    nextClient: "Next client",
+    noUpcoming: "No upcoming appointments",
+    shortcuts: "Shortcuts",
+    unknownUser: "Unknown user",
     absenceManager: "Absence Management",
     listRequirements: "List of requirements",
     listAbsence: "List of absences",
@@ -249,6 +254,7 @@ export const ENG_LOCALIZATION = {
   },
 
   APPOINTMENTS: {
+    detailTitle: "Reservation",
     saveChanges: "Save changes",
     completed: "Appointment completed successfully",
     missedReservation: {

@@ -25,6 +25,11 @@ export const SRB_LOCALIZATION = {
 
   code: "sr",
   HOME: {
+    now: "Trenutno",
+    nextClient: "Sledeći klijent",
+    noUpcoming: "Nema zakazanih termina",
+    shortcuts: "Prečice",
+    unknownUser: "Nepoznati korisnik",
     absenceManager: "Upravljanje odsustvima",
     listRequirements: "Lista zahteva",
     listAbsence: "Lista odsustva",
@@ -230,6 +235,7 @@ export const SRB_LOCALIZATION = {
     phoneNumber: "Broj telefona",
   },
   APPOINTMENTS: {
+    detailTitle: "Rezervacija",
     saveChanges: "Sačuvaj promenu",
     completed: "Termin je uspešno završen",
     missedReservation: {

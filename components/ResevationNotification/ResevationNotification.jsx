@@ -1,38 +1,32 @@
-import { useLocalization } from "@/contexts/LocalizationContext";
-import SharedApprovedReservationButton from "@/shared-components/SharedApprovedReservationButton";
-import SharedDeclinedReservationButton from "@/shared-components/SharedDeclinedReservationButton";
-import SharedButtonCancel from "@/shared-components/SharedButtonCancel";
-import SharedButtonRejected from "@/shared-components/SharedButtonRejected";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { FontAwesome, FontAwesome5 } from "@expo/vector-icons";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
-import { SharedMessage } from "@/shared-components/SharedMessage";
 import { router, useLocalSearchParams } from "expo-router";
-import { SharedLoader } from "@/shared-components/SharedLoader";
 import { useEffect, useState } from "react";
-import SharedCoverImage from "@/shared-components/SharedCoverImage";
-import { useCompany } from "@/contexts/CompanyContext";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import SharedDetailsReservation from "@/shared-components/SharedDetailsReservation";
-import HeaderReservationTime from "@/components/reservation/HeaderReservationTime";
-import MissedButton from './MissedButton';
+import { ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { InlineNotice, SubHeader } from "@/components/admin";
+import {
+  Avatar,
+  Button,
+  Card,
+  ConfirmDialog,
+  Icon,
+  Loader,
+  MessageDialog,
+  Screen,
+  StatusBadge,
+} from "@/components/ui";
 import { useAppointment } from "@/contexts/AppointmentContext";
-import { convertNowDateTimestamp } from "@/helpers";
-import { ColorsBarber } from "@/constants/Colors";
-import { StatusBar } from "react-native";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { convertDateDetails, convertNowDateTimestamp } from "@/helpers";
+import { formatDuration, formatPrice } from "@/lib/format";
+import { displayText, fonts, makeStyles } from "@/theme";
 
+/** Detalj rezervacije (Admin06/07). Actions and their conditions are unchanged. */
 function ResevationNotificationScreen() {
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
-  const { itemId, user, note, past, rating, criteriaDate, arrived } =
-    useLocalSearchParams();
-  const { company } = useCompany();
+  const { itemId, note, criteriaDate, arrived } = useLocalSearchParams();
 
   const {
     reservationData,
@@ -48,285 +42,267 @@ function ResevationNotificationScreen() {
     missedReservation,
   } = useAppointment();
 
-
   useEffect(() => {
     fetchReservationDetails(itemId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [actionValue, setActionValue] = useState(null);
 
-  const confirmHandler = async () => {
+  const confirmHandler = () => {
     setIsModal(false);
     router.back();
   };
 
-  const sharedApprovedQuestionHandler = async () => {
+  const submitAppointment = async () => {
     setIsModalQuestion(false);
+    if (actionValue === "missed") {
+      setTimeout(async () => {
+        await missedReservation(itemId, criteriaDate);
+      }, 800);
+      return;
+    }
     await changeStatusReservation(itemId, actionValue, criteriaDate);
   };
 
-  const sharedMissedQuestionHandler = () => {
-    setIsModalQuestion(false);
-    setTimeout(async () => {
-      await missedReservation(itemId, criteriaDate);
-    }, 800);
-  };
-
-  const sharedRejectQuestionHandler = async () => {
-    setIsModalQuestion(false);
-    await changeStatusReservation(itemId, actionValue, criteriaDate);
-  };
-  const modalReservationHandler = (title) => {
+  const ask = (value) => {
     setIsModalQuestion(true);
-    setActionValue(title);
+    setActionValue(value);
   };
 
-  const renderQuestion = () => {
-    const titleQuestion =
-      actionValue === "rejected"
-        ? localization.APPOINTMENTS.rejectReservation.rejectQuestion
-        : actionValue === "approved"
-          ? localization.APPOINTMENTS.approveReservation.approveQuestion
-          : localization.APPOINTMENTS.missedReservation.question;
+  const isPast = (value) => (value ? new Date() > new Date(value) : false);
 
-    const questionButtonYes =
-      actionValue === "rejected"
-        ? localization.APPOINTMENTS.rejectReservation.yesButton
-        : actionValue === "approved"
-          ? localization.APPOINTMENTS.approveReservation.yesButton
-          : localization.APPOINTMENTS.missedReservation.yesButton;
-
-    const questionButtonNo =
-      localization.APPOINTMENTS.approveReservation.noButton;
-
-    const submitAppointment =
-      actionValue === "rejected"
-        ? sharedRejectQuestionHandler
-        : actionValue === "approved"
-          ? sharedApprovedQuestionHandler
-          : sharedMissedQuestionHandler;
-
-    return (
-      <SharedQuestion
-        isOpen={isModalQuestion && !isLoading}
-        onClose={() => setIsModalQuestion(false)}
-        onLogOut={submitAppointment}
-        icon={
-          <FontAwesome
-            name="question-circle-o"
-            size={64}
-            color={ColorsBarber.dark.textColor}
-          />
-        }
-        title={titleQuestion}
-        buttonTextYes={questionButtonYes}
-        buttonTextNo={questionButtonNo}
-      />
-    );
-  };
-
-  const finishReservation = (startDateValue) => {
-    if (!startDateValue) return null;
-    const now = new Date();
-    const startDate = new Date(startDateValue);
-    if (now > startDate) {
-      return true;
-    }
-    return false;
-  };
-
-  const startEndDate = () => {
+  const phase = () => {
     if (!reservationData) return null;
-    const nowValue = new Date().toISOString();
-    const now = convertNowDateTimestamp(nowValue);
-    const startDateReservation = convertNowDateTimestamp(
-      reservationData?.startDate || null,
-    );
-    const endDateReservation = convertNowDateTimestamp(
-      reservationData?.endDate || null,
-    );
-
-    if (now >= startDateReservation && now <= endDateReservation) {
-      return "missed";
-    }
-    if (now > endDateReservation) {
-      return "completed";
-    }
-
+    const now = convertNowDateTimestamp(new Date().toISOString());
+    const start = convertNowDateTimestamp(reservationData?.startDate || null);
+    const end = convertNowDateTimestamp(reservationData?.endDate || null);
+    if (now >= start && now <= end) return "missed";
+    if (now > end) return "completed";
     return "cancelled";
   };
 
-  return (
-    <View style={styles.screenContainer}>
-      <StatusBar backgroundColor="black" barStyle="light-content" />
+  const data = reservationData;
+  const status = data?.status;
+  const p = phase();
 
-      {!isLoading && reservationData && (
-        <ScrollView
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={styles.scrollContent}
-        >
-          <SharedCoverImage image={company?.media?.coverImageAppointments} />
-          <SharedBackButton onPress={router.back} styleBtn={{ margin: 10 }} />
+  // badge for the header (status 0 approved, 1 rejected, 2 pending)
+  const badge =
+    status === 1
+      ? { status: "cancelled", label: localization.STATUS.rejected }
+      : status === 2
+        ? isPast(data?.startDate)
+          ? { status: "done", label: localization.STATUS.expired }
+          : { status: "pending", label: localization.STATUS.pending }
+        : arrived === "missed"
+          ? { status: "cancelled", label: localization.STATUS.missed }
+          : p === "completed"
+            ? { status: "done", label: localization.STATUS.completed }
+            : { status: "confirmed", label: localization.STATUS.approved };
 
-          <HeaderReservationTime data={reservationData} />
+  const name = (svc) => (localization.code === "en" ? svc?.name?.nameEn : svc?.name?.nameLocal);
+  const services = data
+    ? [data.service, ...(data.otherServices ?? []).map((o) => o?.service)].filter(Boolean)
+    : [];
+  const totalDuration = services.reduce((sum, svc) => sum + (Number(svc?.duration) || 0), 0);
+  const totalPrice = services.reduce((sum, svc) => sum + (Number(svc?.price) || 0), 0);
+  const clientNote = note || data?.description;
 
-          <View style={styles.containerCancel}>
-            {reservationData && (
-              <SharedDetailsReservation data={reservationData} note={note} />
-            )}
-          </View>
-        </ScrollView>
-      )}
-      {!isLoading &&
-        reservationData &&
-        reservationData?.status === 0 &&
-        startEndDate() === "cancelled" && (
-          <View style={styles.bottomButtonRejected}>
-            <SharedButtonCancel
-              onPress={() => modalReservationHandler("rejected")}
-              text={localization.APPOINTMENTS.cancelBtn}
-            />
-          </View>
-        )}
-      {!isLoading &&
-        reservationData?.status === 0 &&
-        arrived === "arrived" &&
-        startEndDate() === "missed" && (
-          <MissedButton
-            onPress={() => modalReservationHandler("missed")}
-            text={localization.HOME.missed}
-          />
-
-        )}
-
-      {!isLoading && reservationData && arrived === "missed" && (
-        <View style={styles.missed}>
-          <Text style={styles.textBoldMissed}>
-            {localization.STATUS.reservation}
-          </Text>
-        </View>
-      )}
-      {!isLoading &&
-        reservationData?.status === 0 &&
-        arrived === "arrived" &&
-        startEndDate() === "completed" && (
-          <View style={styles.missed}>
-            <Text style={styles.textBoldSuccess}>
-              {localization.APPOINTMENTS.completed}
-            </Text>
-          </View>
-        )}
-      {!isLoading && reservationData?.status === 1 && (
-        <View style={styles.missed}>
-          <Text style={styles.textBoldRejected}>
-            {localization.APPOINTMENTS.rejectReservation.info}
-          </Text>
-        </View>
-      )}
-
-      {!isLoading &&
-        reservationData?.status === 2 &&
-        !finishReservation(reservationData?.startDate) && (
-          <View style={styles.bottomButtons}>
-            <SharedApprovedReservationButton
-              onPress={() => modalReservationHandler("approved")}
-              text={localization.APPOINTMENTS.approveReservation.approveButton}
-            />
-            <View style={{ marginTop: 20 }}>
-              <SharedDeclinedReservationButton
-                onPress={() => modalReservationHandler("rejected")}
-                text={localization.APPOINTMENTS.rejectReservation.rejectButton}
-              />
-            </View>
-          </View>
-        )}
-      {!isLoading &&
-        reservationData?.status === 2 &&
-        finishReservation(reservationData?.startDate) && (
-          <View style={styles.missed}>
-            <Text style={styles.textBoldSuccess}>
-              {localization.APPOINTMENTS.expired}
-            </Text>
-          </View>
-        )}
-
-      {isModalQuestion && renderQuestion()}
-
-      {isModal && !isModalQuestion && !isLoading && (
-        <SharedMessage
-          isOpen={isModal && !isModalQuestion && !isLoading}
-          onClose={confirmHandler}
-          onConfirm={confirmHandler}
-          icon={
-            <FontAwesome
-              name={error ? "close" : "check-circle-o"}
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
+  const question =
+    actionValue === "rejected"
+      ? {
+          title: localization.APPOINTMENTS.rejectReservation.rejectQuestion,
+          yes: localization.APPOINTMENTS.rejectReservation.yesButton,
+        }
+      : actionValue === "approved"
+        ? {
+            title: localization.APPOINTMENTS.approveReservation.approveQuestion,
+            yes: localization.APPOINTMENTS.approveReservation.yesButton,
           }
-          title={error || message}
-          buttonText="Ok"
-        />
-      )}
+        : {
+            title: localization.APPOINTMENTS.missedReservation.question,
+            yes: localization.APPOINTMENTS.missedReservation.yesButton,
+          };
 
-      <SharedLoader isOpen={isLoading} />
-    </View>
+  const notice =
+    arrived === "missed"
+      ? localization.STATUS.reservation
+      : status === 1
+        ? localization.APPOINTMENTS.rejectReservation.info
+        : status === 0 && arrived === "arrived" && p === "completed"
+          ? localization.APPOINTMENTS.completed
+          : status === 2 && isPast(data?.startDate)
+            ? localization.APPOINTMENTS.expired
+            : null;
+
+  const showCancel = status === 0 && p === "cancelled";
+  const showMissed = status === 0 && arrived === "arrived" && p === "missed";
+  const showApprove = status === 2 && !isPast(data?.startDate);
+
+  return (
+    <Screen>
+      <SubHeader title={localization.APPOINTMENTS.detailTitle} />
+      {isLoading && !data ? (
+        <Loader />
+      ) : data ? (
+        <>
+          <ScrollView contentContainerStyle={s.content}>
+            <View style={s.whenRow}>
+              <View style={s.fill}>
+                <Text style={s.whenDate}>{convertDateDetails(data.eventDate)}</Text>
+                <Text style={s.whenTime}>
+                  {data.startDateTime} – {data.finishedTime}
+                </Text>
+              </View>
+              <StatusBadge status={badge.status} label={badge.label} />
+            </View>
+
+            <Card style={s.person}>
+              <Avatar uri={data.user?.image} name={data.user?.name} size="sm" />
+              <View style={s.fill}>
+                <Text style={s.personName}>{data.user?.name ?? localization.HOME.unknownUser}</Text>
+              </View>
+            </Card>
+
+            <Card>
+              {services.map((svc, i) => (
+                <View key={svc?._id ?? i} style={s.sumRow}>
+                  <Text style={s.sumLabel}>{name(svc)}</Text>
+                  <Text style={s.sumValue}>{formatPrice(svc?.price ?? 0)}</Text>
+                </View>
+              ))}
+              <View style={[s.sumRow, s.sumMuted]}>
+                <Text style={s.mutedText}>
+                  {services.length > 1 ? localization.SERVICES.totalDuration : localization.DETAILS.duration}
+                </Text>
+                <Text style={s.mutedText}>{formatDuration(totalDuration)}</Text>
+              </View>
+              {services.length > 1 && (
+                <View style={[s.sumRow, s.sumTotal]}>
+                  <Text style={s.sumLabel}>{localization.SERVICES.totalPrice}</Text>
+                  <Text style={s.sumValue}>{formatPrice(totalPrice)}</Text>
+                </View>
+              )}
+            </Card>
+
+            {(data.place?.address || clientNote) && (
+              <Card>
+                {data.place?.address ? (
+                  <View style={s.field}>
+                    <Icon name="locationDot" size="sm" color="inkMuted" />
+                    <View style={s.fill}>
+                      <Text style={s.fieldLabel}>{localization.HOME.locationBtn}</Text>
+                      <Text style={s.fieldValue}>{data.place.address}</Text>
+                    </View>
+                  </View>
+                ) : null}
+                {clientNote ? (
+                  <View style={s.field}>
+                    <Icon name="document" size="sm" color="inkMuted" />
+                    <View style={s.fill}>
+                      <Text style={s.fieldLabel}>{localization.HOME.commentLabel}</Text>
+                      <Text style={s.fieldValue}>{clientNote}</Text>
+                    </View>
+                  </View>
+                ) : null}
+              </Card>
+            )}
+
+            {notice ? <InlineNotice>{notice}</InlineNotice> : null}
+          </ScrollView>
+
+          {(showCancel || showMissed || showApprove) && (
+            <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+              {showApprove && (
+                <>
+                  <Button
+                    title={localization.APPOINTMENTS.approveReservation.approveButton}
+                    onPress={() => ask("approved")}
+                  />
+                  <Button
+                    variant="secondary"
+                    title={localization.APPOINTMENTS.rejectReservation.rejectButton}
+                    onPress={() => ask("rejected")}
+                  />
+                </>
+              )}
+              {showMissed && (
+                <Button variant="secondary" title={localization.HOME.missed} onPress={() => ask("missed")} />
+              )}
+              {showCancel && (
+                <Button
+                  variant="danger"
+                  title={localization.APPOINTMENTS.cancelBtn}
+                  onPress={() => ask("rejected")}
+                />
+              )}
+            </View>
+          )}
+        </>
+      ) : null}
+
+      <ConfirmDialog
+        isOpen={isModalQuestion && !isLoading}
+        onClose={() => setIsModalQuestion(false)}
+        onConfirm={submitAppointment}
+        title={question.title}
+        confirmText={question.yes}
+        cancelText={localization.APPOINTMENTS.approveReservation.noButton}
+        destructive={actionValue !== "approved"}
+      />
+
+      <MessageDialog
+        isOpen={isModal && !isModalQuestion && !isLoading}
+        onConfirm={confirmHandler}
+        icon={<Icon name={error ? "close" : "check"} size={48} color={error ? "danger" : "success"} />}
+        title={error || message}
+        buttonText={localization.BUTTONS.ok}
+      />
+
+      {isLoading && data ? <Loader variant="overlay" visible /> : null}
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  textBold: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 22,
-    fontFamily: "OldStandard-Bold",
-  },
-  textBoldMissed: {
-    color: "grey",
-    fontSize: 30,
-    fontFamily: "OldStandard-Bold",
-  },
-  textBoldRejected: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 24,
-    fontFamily: "OldStandard-Bold",
-  },
-  textBoldSuccess: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 24,
-    textAlign: "center",
-    fontFamily: "OldStandard-Bold",
-  },
-
-  missed: {
-    flex: 2,
-    padding: 20,
-    alignContent: "center",
-    alignItems: "center",
-  },
-
-  screenContainer: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-
-  scrollContent: {
-    paddingBottom: 50, // 👈 space so content doesn’t hide behind buttons
-  },
-
-  bottomButtons: {
+const useStyles = makeStyles((colors) => ({
+  fill: { flex: 1, minWidth: 0 },
+  content: { paddingBottom: 24, gap: 4 },
+  whenRow: {
     flexDirection: "row",
-    justifyContent: "space-around",
-    paddingBottom: 80,
-    backgroundColor: ColorsBarber.dark.background, // Osnovna boja aplikacije
+    alignItems: "flex-start",
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
-  bottomButtonRejected: {
-    justifyContent: "space-between",
-    marginVertical: 50,
-    marginHorizontal: 20,
-    backgroundColor: ColorsBarber.dark.background, // Osnovna boja aplikacije
+  whenDate: { fontFamily: fonts.sans, fontSize: 14, color: colors.inkMuted, textTransform: "capitalize" },
+  whenTime: {
+    fontFamily: fonts.displaySemiBold,
+    fontSize: 32,
+    lineHeight: 36,
+    color: colors.ink,
+    fontVariant: ["tabular-nums"],
+    ...displayText(32),
   },
-  containerCancel: {
-    marginTop: 10,
+  person: { flexDirection: "row", alignItems: "center", gap: 12 },
+  personName: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
+  sumRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4 },
+  sumMuted: { marginTop: 4 },
+  sumTotal: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 8, paddingTop: 10 },
+  sumLabel: { flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink },
+  sumValue: { fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink },
+  mutedText: { fontFamily: fonts.sans, fontSize: 14, color: colors.inkMuted },
+  field: { flexDirection: "row", gap: 12, paddingVertical: 6, alignItems: "flex-start" },
+  fieldLabel: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted },
+  fieldValue: { fontFamily: fonts.sans, fontSize: 15, color: colors.ink, marginTop: 2 },
+  foot: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.bg,
   },
-});
+}));
+
 export default ResevationNotificationScreen;

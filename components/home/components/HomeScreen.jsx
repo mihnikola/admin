@@ -1,25 +1,25 @@
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import HomeCoverImage from "./HomeCoverImage";
-import UpcomingAppointmentCard from "./UpcomingAppointmentCard";
-import InProgressAppointmentCard from "./InProgressAppointmentCard";
+import { RefreshControl, ScrollView } from "react-native";
 
+import { CountPill, NextClientCard, PageHead, SectionHead } from "@/components/admin";
+import { EmptyState, ListGroup, ListRow, Loader, Screen } from "@/components/ui";
 import { useHomeData } from "@/contexts/HomeDataContext";
-import HomeLoader from "@/shared-components/HomeLoader";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { convertTimeHandler } from "@/helpers";
+import { formatDuration, formatPrice } from "@/lib/format";
+import { longDayLabel } from "@/lib/dates";
+import { makeStyles } from "@/theme";
 
+/** Danas (Admin03): current / next client, shortcuts to calendar, requests and absences. */
 export default function HomeScreen() {
+  const s = useStyles();
+  const { localization } = useLocalization();
   const {
     upcomingData,
     inProgressData,
     requirementsLength,
-    requirements,
-    isLoading: isLoadingHome,
-    error,
+    isLoading,
     fetchHomeInfo,
     absenceData,
   } = useHomeData();
@@ -27,195 +27,92 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       fetchHomeInfo();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
 
+  const loading = isLoading === "getHomeInfo";
 
-  const { localization } = useLocalization();
-
-  const calendarHandler = () => {
-    router.navigate("/(tabs)/(calendar)");
-  };
-  // const locationHandler = () => {
-  //   router.push("/(tabs)/(01_home)/locations");
-  // };
-  const requirementsHandler = () => {
-    router.navigate("/(tabs)/(requests)");
-  };
-
-  const absenceHandler = () => {
-    router.push("/(tabs)/(01_home)/absence");
+  const openReservation = (data) => {
+    router.push({
+      pathname: "/(reservation_notification)/",
+      params: {
+        itemId: data?._id,
+        user: data?.user?.name,
+        note: data?.description,
+        arrived: data?.arrived,
+      },
+    });
   };
 
+  const meta = (data) => {
+    const svc = data?.service;
+    if (!svc) return undefined;
+    const name = localization.code === "en" ? svc.name?.nameEn : svc.name?.nameLocal;
+    return [name, svc.duration ? formatDuration(svc.duration) : null, svc.price != null ? formatPrice(svc.price) : null]
+      .filter(Boolean)
+      .join(" · ");
+  };
+
+  const card = (data, label, badge) => (
+    <NextClientCard
+      label={label}
+      badge={badge}
+      time={convertTimeHandler(data.startDate)}
+      name={data.user?.name ?? localization.HOME.unknownUser}
+      meta={meta(data)}
+      onPress={() => openReservation(data)}
+    />
+  );
 
   return (
-    <View style={styles.container}>
-      <HomeCoverImage />
-      {isLoadingHome === "getHomeInfo" && <HomeLoader />}
-      {isLoadingHome !== "getHomeInfo" && (
-        <View style={styles.boxBook}>
-          {upcomingData && <UpcomingAppointmentCard data={upcomingData} />}
-          {inProgressData && (
-            <InProgressAppointmentCard data={inProgressData} />
-          )}
+    <Screen>
+      <ScrollView
+        contentContainerStyle={s.content}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={fetchHomeInfo} />}
+      >
+        <PageHead sub={longDayLabel(new Date(), localization.code)} title={localization.TABS.TODAY} />
 
-          <View style={styles.containerData}>
-            <TouchableOpacity
-              onPress={calendarHandler}
-              style={styles.btnLocationContent}
-            >
-              <FontAwesome
-                name="calendar"
-                size={20}
-                color={ColorsBarber.dark.textColor}
-              />
-
-              <View style={styles.locationContent}>
-                <Text style={styles.titleLocation}>
-                  {localization.HOME.calendar}
-                </Text>
-              </View>
-
-              <FontAwesome
-                name="chevron-right"
-                size={28}
-                color={ColorsBarber.dark.textColor}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={requirementsHandler}
-              style={styles.btnLocationContent}
-            >
-              <FontAwesome
-                name="paper-plane"
-                size={22}
-                color={ColorsBarber.dark.textColor}
-              />
-
-              <View style={styles.locationContent}>
-                <Text style={styles.titleLocation}>
-                  {localization.HOME.requirements}
-                  {/* jhdaskjdhasdkjh */}
-                </Text>
-              </View>
-              {requirementsLength > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{requirementsLength}</Text>
-                </View>
-              )}
-              <FontAwesome
-                name="chevron-right"
-                size={28}
-                color={ColorsBarber.dark.textColor}
-              />
-            </TouchableOpacity>
-            {absenceData?.length > 0 && (
-              <TouchableOpacity
-                onPress={absenceHandler}
-                style={styles.btnLocationContent}
-              >
-                <Ionicons
-                  name="swap-vertical"
-                  size={24}
-                  color={ColorsBarber.dark.textColor}
-                />
-                <View style={styles.locationContent}>
-                  <Text style={styles.titleLocation}>
-                    {localization.HOME.absenceManager}
-                  </Text>
-                </View>
-
-                <FontAwesome
-                  name="chevron-right"
-                  size={28}
-                  color={ColorsBarber.dark.textColor}
-                />
-              </TouchableOpacity>
+        {loading && !upcomingData && !inProgressData ? (
+          <Loader variant="inline" />
+        ) : (
+          <>
+            {inProgressData && card(inProgressData, localization.HOME.now, localization.HOME.inProgress)}
+            {upcomingData && card(upcomingData, localization.HOME.nextClient, localization.HOME.upcoming)}
+            {!inProgressData && !upcomingData && (
+              <EmptyState icon="calendar" title={localization.HOME.noUpcoming} />
             )}
-          </View>
-        </View>
-      )}
-    </View>
+          </>
+        )}
+
+        <SectionHead title={localization.HOME.shortcuts} />
+        <ListGroup>
+          <ListRow
+            icon="calendar"
+            label={localization.HOME.calendar}
+            onPress={() => router.navigate("/(tabs)/(calendar)")}
+          />
+          <ListRow
+            icon="inbox"
+            label={localization.HOME.requirements}
+            right={
+              requirementsLength > 0 ? <CountPill count={requirementsLength} /> : undefined
+            }
+            onPress={() => router.navigate("/(tabs)/(requests)")}
+          />
+          {absenceData?.length > 0 && (
+            <ListRow
+              icon="clock"
+              label={localization.HOME.absenceManager}
+              onPress={() => router.push("/(tabs)/(01_home)/absence")}
+            />
+          )}
+        </ListGroup>
+      </ScrollView>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  containerData: {
-    margin: 15,
-  },
-  box: {
-    width: 400,
-    height: 400,
-    position: "absolute",
-    alignItems: "center",
-    alignSelf: "center",
-    paddingTop: 100,
-  },
-  badge: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: ColorsBarber.dark.textColor,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 6,
-    position: "absolute",
-    left: 35,
-    top: 8,
-  },
-
-  badgeText: {
-    color: ColorsBarber.dark.background,
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  container: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-
-  boxBook: {
-    position: "absolute",
-    alignSelf: "center",
-    justifyContent: "center",
-    height: "100%",
-  },
-
-  locationContent: {
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 10,
-  },
-  btnLocationContent: {
-    width: "100%",
-    backgroundColor: ColorsBarber.dark.item,
-    justifyContent: "space-between",
-    alignItems: "center",
-    alignSelf: "center",
-    flexDirection: "row",
-    paddingHorizontal: 20,
-    paddingVertical: 5,
-    margin: 5,
-  },
-
-  address: {
-    fontSize: 15,
-    color: "grey",
-  },
-  titleLocation: {
-    fontSize: 22,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    textAlign: "center",
-  },
-
-  btnContent: {
-    width: 300,
-    backgroundColor: "#222224",
-    justifyContent: "space-around",
-    flexDirection: "row",
-    padding: 15,
-  },
-});
+const useStyles = makeStyles(() => ({
+  content: { paddingBottom: 24 },
+}));
