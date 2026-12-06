@@ -13,6 +13,8 @@ import {
   Loader,
   MessageDialog,
   Screen,
+  Skeleton,
+  SkeletonRow,
   StatusBadge,
 } from "@/components/ui";
 import { useAppointment } from "@/contexts/AppointmentContext";
@@ -143,7 +145,17 @@ function ResevationNotificationScreen() {
     <Screen>
       <SubHeader title={localization.APPOINTMENTS.detailTitle} />
       {isLoading && !data ? (
-        <Loader />
+        <View>
+          <View style={s.whenRow}>
+            <View style={[s.fill, { gap: 8 }]}>
+              <Skeleton width="50%" height={14} />
+              <Skeleton width="60%" height={32} />
+            </View>
+            <Skeleton width={90} height={24} radius={999} />
+          </View>
+          <SkeletonRow lines={1} />
+          <SkeletonRow leading="none" lines={3} />
+        </View>
       ) : data ? (
         <>
           <ScrollView contentContainerStyle={s.content}>

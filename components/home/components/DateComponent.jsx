@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { CalendarList } from "react-native-calendars";
 
 import { Fab, PageHead, SectionHead } from "@/components/admin";
-import { EmptyState, Loader, Pressable, Screen } from "@/components/ui";
+import { EmptyState, Pressable, Screen, SkeletonList } from "@/components/ui";
 import { useAppointment } from "@/contexts/AppointmentContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { calendarLocales } from "@/helpers/calendarLocales";
@@ -158,7 +158,7 @@ const DateComponent = () => {
         </View>
 
         {isLoading ? (
-          <Loader variant="inline" />
+          <SkeletonList count={3} leading="none" />
         ) : selectedDate ? (
           <>
             {selectValueDate?.dateString && (

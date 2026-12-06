@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { PageHead, SectionHead } from "@/components/admin";
-import { Avatar, ConfirmDialog, Icon, ListGroup, ListRow, Loader, Pressable, Screen } from "@/components/ui";
+import { Avatar, ConfirmDialog, Icon, ListGroup, ListRow, Pressable, Screen, Skeleton } from "@/components/ui";
 import { fonts, makeStyles } from "@/theme";
 import useSettings from "../hooks/useSettings";
 
@@ -33,7 +33,13 @@ export default function SettingsComponent() {
         <PageHead title={localization.TABS.MORE} />
 
         {isLoading === "fetchUserData" && !userData ? (
-          <Loader variant="inline" />
+          <View style={s.profile}>
+            <Skeleton width={56} height={56} radius={28} />
+            <View style={[s.fill, { gap: 8 }]}>
+              <Skeleton width="60%" height={18} />
+              <Skeleton width="80%" height={12} />
+            </View>
+          </View>
         ) : (
           <Pressable onPress={editProfileBarber} style={s.profile}>
             <Avatar uri={userData?.image} name={userData?.name} size="md" />

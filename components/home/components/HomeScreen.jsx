@@ -1,9 +1,9 @@
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { RefreshControl, ScrollView } from "react-native";
 
-import { CountPill, NextClientCard, PageHead, SectionHead } from "@/components/admin";
-import { EmptyState, ListGroup, ListRow, Loader, Screen } from "@/components/ui";
+import { CountPill, NextClientCard, NextClientCardSkeleton, PageHead, SectionHead } from "@/components/admin";
+import { EmptyState, ListGroup, ListRow, Screen } from "@/components/ui";
 import { useHomeData } from "@/contexts/HomeDataContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { convertTimeHandler } from "@/helpers";
@@ -24,14 +24,17 @@ export default function HomeScreen() {
     absenceData,
   } = useHomeData();
 
+  // skeleton until the first response, so the empty state never flashes
+  const [loaded, setLoaded] = useState(false);
+
   useFocusEffect(
     useCallback(() => {
-      fetchHomeInfo();
+      fetchHomeInfo().finally(() => setLoaded(true));
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
 
-  const loading = isLoading === "getHomeInfo";
+  const loading = isLoading === "getHomeInfo" || !loaded;
 
   const openReservation = (data) => {
     router.push({
@@ -74,7 +77,7 @@ export default function HomeScreen() {
         <PageHead sub={longDayLabel(new Date(), localization.code)} title={localization.TABS.TODAY} />
 
         {loading && !upcomingData && !inProgressData ? (
-          <Loader variant="inline" />
+          <NextClientCardSkeleton />
         ) : (
           <>
             {inProgressData && card(inProgressData, localization.HOME.now, localization.HOME.inProgress)}

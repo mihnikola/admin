@@ -110,7 +110,12 @@ export const ENG_LOCALIZATION = {
     deactivate: "User deactivated successfully.",
     errorInfo: "This device doesn't support calling.",
     errorCall: "Error while dialing up...",
-    notFound: "Clients don't found",
+    notFound: "No clients found",
+    finishedShort: "completed",
+    missedShort: "missed",
+    totalShort: "RSD total",
+    clientTitle: "Client",
+    phoneLabel: "Phone",
   },
   STATUS: {
     pending: "Pending",

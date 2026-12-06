@@ -8,8 +8,9 @@ import { type StyleProp, Text, View, type ViewStyle } from "react-native";
 
 import { BackButton } from "@/components/ui/BackButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Pressable } from "@/components/ui/Pressable";
-import { buttonText, displayText, fonts, makeStyles, radii, typeScale } from "@/theme";
+import { buttonText, cardShadow, displayText, fonts, makeStyles, radii, typeScale, useTheme } from "@/theme";
 
 /** `ds-pagehead`: muted sub line + big display title, optional right slot (avatar, button). */
 export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
@@ -306,3 +307,92 @@ const useFabStyles = makeStyles((colors) => ({
   },
   text: { fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.onPrimary, ...buttonText(15) },
 }));
+
+/** `ds-stats`: row of 2–3 value tiles; `accent` colours the value. */
+export function StatTiles({ items }: { items: { value: ReactNode; label: ReactNode; accent?: boolean }[] }) {
+  const s = useStatStyles();
+  return (
+    <View style={s.row}>
+      {items.map((it, i) => (
+        <View key={i} style={s.tile}>
+          <Text style={[s.value, it.accent && s.accent]} numberOfLines={1} adjustsFontSizeToFit>
+            {it.value}
+          </Text>
+          <Text style={s.label} numberOfLines={1}>
+            {it.label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** `ds-fr`: read-only form row — icon, small label, value (muted placeholder when empty). */
+export function InfoRow({
+  icon,
+  label,
+  value,
+  placeholder,
+  onPress,
+}: {
+  icon: IconName;
+  label: ReactNode;
+  value?: ReactNode;
+  placeholder?: ReactNode;
+  onPress?: () => void;
+}) {
+  const s = useStatStyles();
+  const empty = value == null || value === "";
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={s.fr}>
+      <Icon name={icon} size="sm" color="inkMuted" />
+      <View style={s.frBody}>
+        <Text style={s.frLabel}>{label}</Text>
+        <Text style={[s.frValue, empty && s.frPh]}>{empty ? placeholder : value}</Text>
+      </View>
+      {onPress ? <Icon name="chevronRight" size="sm" color="inkMuted" /> : null}
+    </Pressable>
+  );
+}
+
+const useStatStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginVertical: 6 },
+  tile: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    ...cardShadow(colors),
+  },
+  value: { fontFamily: fonts.displaySemiBold, fontSize: 24, lineHeight: 26, color: colors.ink, fontVariant: ["tabular-nums"] },
+  accent: { color: colors.accent },
+  label: { fontFamily: fonts.sans, fontSize: 12, color: colors.inkMuted, marginTop: 2 },
+  fr: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 8 },
+  frBody: { flex: 1, minWidth: 0 },
+  frLabel: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted },
+  frValue: { fontFamily: fonts.sans, fontSize: 16, color: colors.ink, marginTop: 2 },
+  frPh: { color: colors.inkFaint },
+}));
+
+/** Ghost of NextClientCard while Danas loads: same primary card, translucent blocks. */
+export function NextClientCardSkeleton() {
+  const s = useStyles();
+  const { colors } = useTheme();
+  const ghost = { backgroundColor: colors.onPrimary, opacity: 0.18 };
+  return (
+    <View style={s.next}>
+      <View style={s.nextTop}>
+        <Skeleton width={110} height={12} style={ghost} />
+        <Skeleton width={84} height={20} radius={radii.pill} style={ghost} />
+      </View>
+      <View style={s.nextRow}>
+        <Skeleton width={96} height={40} style={ghost} />
+        <View style={[s.fill, { gap: 8 }]}>
+          <Skeleton width="70%" height={16} style={ghost} />
+          <Skeleton width="90%" height={12} style={ghost} />
+        </View>
+      </View>
+    </View>
+  );
+}

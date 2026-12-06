@@ -78,6 +78,11 @@ export const SRB_LOCALIZATION = {
     errorInfo: "Pozivanje nije podržano na ovom uređaju.",
     errorCall: "Došlo je do problema prilikom poziva.",
     notFound: "Nema dostupnih klijenata",
+    finishedShort: "završeno",
+    missedShort: "propušteno",
+    totalShort: "RSD ukupno",
+    clientTitle: "Klijent",
+    phoneLabel: "Telefon",
   },
   STATUS: {
     pending: "Na čekanju",

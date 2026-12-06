@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { FlatList, RefreshControl } from "react-native";
 
 import { PageHead } from "@/components/admin";
-import { EmptyState, Loader, Screen } from "@/components/ui";
+import { EmptyState, Screen, SkeletonList } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import useRequirements from "./../hooks/useRequirements";
 import RequirementComponentItem from "./RequirementComponentItem";
@@ -26,7 +26,7 @@ export default function RequirementComponent() {
     <Screen>
       <PageHead title={localization.TABS.REQUESTS} sub={localization.HOME.listRequirements} />
       {loading && requirements.length === 0 ? (
-        <Loader />
+        <SkeletonList count={4} leading="tile" lines={3} />
       ) : (
         <FlatList
           data={requirements}
