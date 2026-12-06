@@ -1,27 +1,39 @@
-import { calendarTheme } from "@/helpers";
-import React, { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { CalendarList } from "react-native-calendars";
-import EventTimelineList from "../../EventTimeLineList";
-import { useLocalization } from "@/contexts/LocalizationContext";
 import { router } from "expo-router";
-import { calendarLocales } from "@/helpers/calendarLocales";
-import { ColorsBarber } from "@/constants/Colors";
-import { FontAwesome } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { CalendarList } from "react-native-calendars";
+
+import { Fab, PageHead, SectionHead } from "@/components/admin";
+import { EmptyState, Loader, Pressable, Screen } from "@/components/ui";
 import { useAppointment } from "@/contexts/AppointmentContext";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { calendarLocales } from "@/helpers/calendarLocales";
+import { longDayLabel } from "@/lib/dates";
+import { fonts, makeStyles, radii, useTheme } from "@/theme";
+import EventTimelineList from "../../EventTimeLineList";
 
+const formatDate = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return { dateString: `${year}-${month}-${day}` };
+};
+
+const getCalendarHeight = (dateString) => {
+  const date = new Date(dateString);
+  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+  const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  const weeks = Math.ceil((firstDay + daysInMonth) / 7);
+  return weeks * 44 + 90;
+};
+
+/** Kalendar (Admin04/05): month calendar + agenda of the selected day + add-reservation FAB. */
 const DateComponent = () => {
-  const today = new Date();
+  const s = useStyles();
+  const { colors } = useTheme();
   const { localization } = useLocalization();
+  const localDateString = new Date().toLocaleDateString("sv-SE");
 
-  const localDateString = today.toLocaleDateString("sv-SE");
   const {
     checkDates,
     getDates,
@@ -35,53 +47,25 @@ const DateComponent = () => {
     setSelectedDate,
     initialHandleDayPress,
   } = useAppointment();
-  const formatDate = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
 
-    return {
-      dateString: `${year}-${month}-${day}`,
-    };
-  };
   useEffect(() => {
-    const today = formatDate(new Date());
-
     setSelectedDate(true);
-    initialHandleDayPress(today);
+    initialHandleDayPress(formatDate(new Date()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [selectValueDate, setSelectValueDate] = useState({
     dateString: new Date().toLocaleDateString("en-CA"),
   });
   const [checkMonth, setCheckMonth] = useState(null);
-  const [calendarHight, setCalendarHeight] = useState(null);
+  const [calendarHeight, setCalendarHeight] = useState(null);
   const [initialValue, setInitialValue] = useState(true);
 
-  const getWeeksInMonth = (dateString) => {
-    const date = new Date(dateString);
-
-    const year = date.getFullYear();
-    const month = date.getMonth();
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    return Math.ceil((firstDay + daysInMonth) / 7);
-    // return 6.2;
-  };
-
-  const getCalendarHeight = (dateString) => {
-    const weeks = getWeeksInMonth(dateString);
-    // return weeks * 50 + 20;
-    return weeks * 60 + 25; // Povećano sa 50 na 60 po nedelji, i osnovni offset na 90
-  };
   useEffect(() => {
     getDates(checkMonth || localDateString, initialValue);
     setCalendarHeight(getCalendarHeight(checkMonth || localDateString));
-
-    // setCalendarHeight(getWeeksInMonth(checkMonth));
     setInitialValue(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkMonth]);
 
   useEffect(() => {
@@ -94,50 +78,14 @@ const DateComponent = () => {
     handleDayPress(date);
   };
 
-  const renderSomeShit = () => {
-    if (isLoading) {
-      return (
-        <View style={styles.messageContainer}>
-          <ActivityIndicator
-            size={40}
-            style={{ paddingVertical: 20 }}
-            color={ColorsBarber.dark.textColor}
-          />
-        </View>
-      );
-    }
-    if (selectedDate && !isLoading) {
-      return (
-        <View style={styles.timesAndDetails}>
-          <EventTimelineList
-            events={events}
-            error={error}
-            criteriaDate={selectValueDate || null}
-          />
-        </View>
-      );
-    }
-    if (!selectedDate && !isLoading) {
-      return (
-        <View style={styles.messageContainer}>
-          <Text style={styles.infoDetails}>
-            {localization.EVENTS.noSelected}
-          </Text>
-        </View>
-      );
-    }
-  };
-
   const validateDate = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (!selectValueDate?.dateString) return false;
-    const selectedDate = new Date(selectValueDate.dateString);
-    selectedDate.setHours(0, 0, 0, 0);
-    if (selectedDate.getDay() === 0) {
-      return false;
-    }
-    return selectedDate.getTime() >= today.getTime();
+    const selected = new Date(selectValueDate.dateString);
+    selected.setHours(0, 0, 0, 0);
+    if (selected.getDay() === 0) return false;
+    return selected.getTime() >= today.getTime();
   };
 
   const addReservation = () => {
@@ -147,49 +95,46 @@ const DateComponent = () => {
     });
   };
 
-  if (checkDates) {
-    return (
-      <View style={styles.container}>
-        <View
-          style={{
-            justifyContent: "space-between",
-            flexDirection: "row",
-            paddingHorizontal: 20,
-            paddingTop: 10,
-            alignItems: "center",
-          }}
-        >
-          {/* tab root: no back button; spacer keeps "add" on the right */}
-          <View />
-          {validateDate() && (
-            <TouchableOpacity
-              onPress={addReservation}
-              style={{ flexDirection: "row", alignItems: "center" }}
-            >
-              <Text
-                style={{
-                  paddingRight: 10,
-                  color: ColorsBarber.dark.textColor,
-                  fontFamily: "OldStandard-Regular",
-                }}
-              >
-                {localization.ADDRESERVATION.add}
-              </Text>
+  const calendarTheme = {
+    calendarBackground: colors.bg,
+    backgroundColor: colors.bg,
+    monthTextColor: colors.ink,
+    textMonthFontFamily: fonts.sansSemiBold,
+    textMonthFontSize: 15,
+    textSectionTitleColor: colors.inkMuted,
+    textDayHeaderFontFamily: fonts.sansSemiBold,
+    textDayHeaderFontSize: 11,
+    arrowColor: colors.ink,
+    dayTextColor: colors.ink,
+    textDisabledColor: colors.inkFaint,
+  };
 
-              <FontAwesome
-                name="plus-circle"
-                size={22}
-                color={ColorsBarber.dark.textColor}
-              />
-            </TouchableOpacity>
-          )}
+  const renderDay = ({ date }) => {
+    const dateStr = date?.dateString;
+    const isPast = new Date(dateStr) < new Date().setHours(0, 0, 0, 0);
+    const isSelected = checkDates?.[dateStr]?.selected;
+    const isToday = dateStr === localDateString;
+    const marked = checkDates?.[dateStr]?.marked;
+    return (
+      <Pressable onPress={() => onDayPressHandler(date)} style={s.dayHit}>
+        <View style={[s.day, isToday && s.dayToday, isSelected && s.daySel]}>
+          <Text style={[s.dayText, isPast && s.dayPast, isSelected && s.dayTextSel]}>{date.day}</Text>
+          <View style={[s.dot, marked && (isSelected ? s.dotSel : s.dotOn)]} />
         </View>
-        <StatusBar backgroundColor="black" barStyle="light-content" />
-        <View style={[styles.calendarContainer, { height: calendarHight }]}>
+      </Pressable>
+    );
+  };
+
+  if (!checkDates) return <Screen>{null}</Screen>;
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={s.content}>
+        <PageHead title={localization.TABS.CALENDAR} />
+        <View style={{ height: calendarHeight }}>
           <CalendarList
             key={localization.code}
             locale={localization.code}
-            style={styles.calendar}
             theme={calendarTheme}
             onVisibleMonthsChange={(months) => {
               setIsLoading(true);
@@ -197,14 +142,9 @@ const DateComponent = () => {
               setCheckMonth(months[0]?.dateString);
               setCheckDates((prev) => {
                 const updated = {};
-
                 Object.keys(prev).forEach((date) => {
-                  updated[date] = {
-                    ...prev[date],
-                    selected: false,
-                  };
+                  updated[date] = { ...prev[date], selected: false };
                 });
-
                 return updated;
               });
             }}
@@ -213,120 +153,51 @@ const DateComponent = () => {
             horizontal
             pagingEnabled
             markedDates={checkDates}
-            dayComponent={({ date, state }) => {
-              const dateStr = date?.dateString;
-              const isPast =
-                new Date(dateStr) < new Date().setHours(0, 0, 0, 0);
-              const isSelected = checkDates?.[dateStr]?.selected;
-
-              return (
-                <TouchableOpacity
-                  onPress={() => onDayPressHandler(date)}
-                  style={{
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 17,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      backgroundColor: isSelected
-                        ? ColorsBarber.dark.textColor
-                        : "transparent",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: isPast
-                          ? ColorsBarber.dark.inActiveTextColor
-                          : isSelected
-                            ? ColorsBarber.dark.textColorInput
-                            : ColorsBarber.dark.textColor,
-                        textAlign: "center",
-                        fontWeight: "500",
-                      }}
-                    >
-                      {date.day}
-                    </Text>
-
-                    <View
-                      style={{
-                        width: 5,
-                        height: 5,
-                        borderRadius: 2.5,
-                        backgroundColor: checkDates?.[dateStr]?.marked
-                          ? isSelected
-                            ? ColorsBarber.dark.textColorInput
-                            : ColorsBarber.dark.textColor
-                          : "transparent",
-                        marginTop: 2,
-                      }}
-                    />
-                  </View>
-                </TouchableOpacity>
-              );
-            }}
+            dayComponent={renderDay}
           />
         </View>
-        {renderSomeShit()}
-      </View>
-    );
-  }
+
+        {isLoading ? (
+          <Loader variant="inline" />
+        ) : selectedDate ? (
+          <>
+            {selectValueDate?.dateString && (
+              <SectionHead
+                title={
+                  longDayLabel(`${selectValueDate.dateString}T12:00:00`, localization.code) +
+                  (events?.length ? ` · ${events.length}` : "")
+                }
+              />
+            )}
+            <EventTimelineList events={events} error={error} criteriaDate={selectValueDate || null} />
+          </>
+        ) : (
+          <EmptyState icon="calendar" title={localization.EVENTS.noSelected} />
+        )}
+      </ScrollView>
+      {validateDate() && <Fab icon="calendar" title={localization.ADDRESERVATION.fab} onPress={addReservation} />}
+    </Screen>
+  );
 };
 
-const styles = StyleSheet.create({
-  messageContainer: {
-    flex: 1,
-    justifyContent: "center",
+const useStyles = makeStyles((colors) => ({
+  content: { paddingBottom: 96 },
+  dayHit: { alignItems: "center", justifyContent: "center" },
+  day: {
+    width: 40,
+    height: 38,
+    borderRadius: radii.sm,
     alignItems: "center",
-    padding: 20,
-    minHeight: 150,
-  },
-  notWorkingDays: {
-    alignItems: "center",
-    alignContent: "center",
     justifyContent: "center",
   },
-  infoDetails: {
-    fontSize: 22,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    textAlign: "center",
-  },
-  notWorkingDaysContent: {
-    fontSize: 20,
-    color: ColorsBarber.dark.textColor,
-    padding: 20,
-  },
-  listTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 10,
-    color: "#333",
-  },
-  container: {
-    paddingTop: 30,
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  calendarContainer: {
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  calendar: {
-    width: "100%",
-    backgroundColor: ColorsBarber.dark.background,
-    marginTop: 7,
-  },
-  timesAndDetails: {
-    flex: 1,
-  },
-  buttonContainer: {
-    marginTop: 5,
-  },
-});
+  dayToday: { borderWidth: 1.5, borderColor: colors.lineStrong },
+  daySel: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dayText: { fontFamily: fonts.sansMedium, fontSize: 14, color: colors.ink, fontVariant: ["tabular-nums"] },
+  dayPast: { color: colors.inkFaint },
+  dayTextSel: { color: colors.onPrimary },
+  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 2, backgroundColor: colors.transparent },
+  dotOn: { backgroundColor: colors.accent },
+  dotSel: { backgroundColor: colors.onPrimary },
+}));
 
 export default DateComponent;

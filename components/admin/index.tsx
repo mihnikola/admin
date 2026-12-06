@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { type StyleProp, Text, View, type ViewStyle } from "react-native";
 
 import { BackButton } from "@/components/ui/BackButton";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Pressable } from "@/components/ui/Pressable";
 import { buttonText, displayText, fonts, makeStyles, radii, typeScale } from "@/theme";
 
@@ -272,4 +272,37 @@ const useNoticeStyles = makeStyles((colors) => ({
   danger: { backgroundColor: colors.dangerSoft },
   text: { flex: 1, fontFamily: fonts.sans, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   dangerText: { color: colors.danger },
+}));
+
+/** `ds-fab`: floating primary pill (icon + label), bottom right above the tab bar. */
+export function Fab({ title, icon, onPress }: { title: ReactNode; icon: IconName; onPress: () => void }) {
+  const s = useFabStyles();
+  return (
+    <Pressable onPress={onPress} style={s.fab} accessibilityRole="button">
+      <Icon name={icon} size={22} color="onPrimary" />
+      <Text style={s.text}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const useFabStyles = makeStyles((colors) => ({
+  fab: {
+    position: "absolute",
+    right: 16,
+    bottom: 16,
+    height: 56,
+    paddingLeft: 16,
+    paddingRight: 20,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    shadowColor: "#000",
+    shadowOpacity: 0.22,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  text: { fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.onPrimary, ...buttonText(15) },
 }));

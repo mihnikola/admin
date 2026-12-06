@@ -17,6 +17,7 @@ export const ENG_LOCALIZATION = {
   },
   ADDRESERVATION: {
     add: "Add reservation",
+    fab: "Reservation",
   },
   code: "en",
   HOME: {

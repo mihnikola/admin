@@ -9,7 +9,6 @@ import {
   dayNamesEng,
   monthNamesEng,
 } from "@/helpers/locale-calendar-en";
-import { ColorsBarber } from "@/constants/Colors";
 export function addMinutesToTime(inputTime, minutesToAdd) {
   // Parsiraj ulazno vreme (format je hh:mm)
   // const [day, tttt] = inputTime?.split("T");
@@ -28,18 +27,6 @@ export function addMinutesToTime(inputTime, minutesToAdd) {
   return `${updatedHours}:${updatedMinutes}`;
 }
 
-export const calendarTheme = {
-  monthTextColor: ColorsBarber.dark.textColor,
-  backgroundColor: ColorsBarber.dark.background,
-  calendarBackground:ColorsBarber.dark.background,
-  textSectionTitleColor: ColorsBarber.dark.textColor,
-  // selectedDayBackgroundColor: "white",
-  // selectedDayTextColor: "black",
-  // todayTextColor: "white",
-  dayTextColor: ColorsBarber.dark.textColor,
-  textMonthFontWeight: "bold",
-  textDisabledColor: "#b93b3b", // siva za prošle datume
-};
 
 export function convertDayInitalValue(data) {
   const dataValue = data.split(",")[0];

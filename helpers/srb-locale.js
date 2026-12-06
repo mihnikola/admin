@@ -21,6 +21,7 @@ export const SRB_LOCALIZATION = {
   },
   ADDRESERVATION: {
     add: "Dodaj rezervaciju",
+    fab: "Rezervacija",
   },
 
   code: "sr",
