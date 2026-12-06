@@ -1,17 +1,17 @@
 import type React from "react";
-import { ColorsBarber } from "@/constants/Colors";
 import type { ComponentType } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform } from "react-native";
 
-export default function withKeyboardAvoid<T>(
-  WrapperComponent: ComponentType<T>,
-) {
-  return function (props: T & React.JSX.IntrinsicAttributes) {
+import { useTheme } from "@/theme";
 
+/** HOC: keyboard-avoiding container on the theme background. */
+export default function withKeyboardAvoid<T>(WrapperComponent: ComponentType<T>) {
+  return function WithKeyboardAvoid(props: T & React.JSX.IntrinsicAttributes) {
+    const { colors } = useTheme();
     return (
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={styles.safeArea}
+        style={{ flex: 1, backgroundColor: colors.bg }}
         keyboardVerticalOffset={10}
       >
         <WrapperComponent {...props} />
@@ -19,10 +19,3 @@ export default function withKeyboardAvoid<T>(
     );
   };
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-});

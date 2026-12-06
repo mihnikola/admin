@@ -1,170 +1,94 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { SharedButton } from "@/shared-components/SharedButton";
-import { SharedInput } from "@/shared-components/SharedInput";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { SharedPassword } from "@/shared-components/SharedPassword";
-import { FontAwesome } from "@expo/vector-icons";
-import { router } from "expo-router";
-import {
-  Image,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import useEmail from "./../../components/login/hooks/useEmail";
-import usePassword from "./../../components/login/hooks/usePassword";
-import { useRef } from "react";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { ColorsBarber } from "@/constants/Colors";
-import ForgotPasswordLink from "./ForgotPasswordLink";
+import BrandLogo from "@/components/layout/BrandLogo";
+import { AppText, Button, Icon, MessageDialog, PasswordField, Pressable, TextField } from "@/components/ui";
+import { makeStyles } from "@/theme";
+import { router } from "expo-router";
+import { useRef } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import useEmail from "./hooks/useEmail";
+import usePassword from "./hooks/usePassword";
 
+/** Admin01 Prijava: small brand mark, title, labelled fields, primary action at the bottom. */
 export default function LoginScreen() {
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
-  const {
-    loadingLogin,
-    isMessage,
-    setIsMessage,
-    loginAdmin,
-    error,
-    success,
-    confirmHandler,
-  } = useAuth();
+  const { loadingLogin, isMessage, setIsMessage, loginAdmin, error, success, confirmHandler } = useAuth();
   const { email, handleEmailChange, emailError } = useEmail();
   const { password, handlePasswordChange } = usePassword();
+  const passwordInputRef = useRef(null);
 
-  const handleLogin = () => {
-    loginAdmin(email, password);
-  };
-
-  const cancelHandler = () => {
-    setIsMessage(false);
-  };
-
-  const forgotPassHandler = () => {
-    router.push("/(z_auth)/forgotPass");
-  };
-
-  const passwordInputRef = useRef();
-  const passwordLayout = useRef(0);
+  const handleLogin = () => loginAdmin(email, password);
+  const cancelHandler = () => setIsMessage(false);
+  const forgotPassHandler = () => router.push("/(z_auth)/forgotPass");
 
   return (
     <ScrollView
-      style={styles.safeArea}
-      contentContainerStyle={styles.scrollContent}
+      style={styles.screen}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.container}>
-        <View>
-          <Image
-            source={require("@/assets/images/admin.png")}
-            style={styles.logo}
-          />
-        </View>
-        <View style={styles.captureContainer}>
-          <Text style={styles.mainTitle}>{localization.LOGIN.title}</Text>
-          <Text style={styles.subtitle}>{localization.LOGIN.description}</Text>
-        </View>
-        <View>
-          <SharedInput
-            label={localization.EMAIL.label}
-            value={email}
-            onChangeText={handleEmailChange}
-            placeholder={localization.EMAIL.placeholder}
-            onSubmitEditing={() => passwordInputRef.current.focus()}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={styles.input}
-            error={emailError}
-            returnKeyType="next"
-          />
-          <View
-            onLayout={(e) => {
-              passwordLayout.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <SharedPassword
-              label={localization.PASSWORD.label}
-              value={password}
-              ref={passwordInputRef}
-              onChangeText={handlePasswordChange}
-              placeholder={localization.PASSWORD.placeholder}
-            />
-          </View>
-          <ForgotPasswordLink
-            onPress={forgotPassHandler}
-            title={localization.LOGIN.forgot}
-          />
-          <View>
-            <SharedButton
-              loading={loadingLogin === "login"}
-              onPress={handleLogin}
-              text={localization.LOGIN.submitBtn}
-            />
-          </View>
-        </View>
-        {isMessage && (
-          <SharedMessage
-            isOpen={isMessage}
-            onClose={!error ? confirmHandler : cancelHandler}
-            onConfirm={!error ? confirmHandler : cancelHandler}
-            icon={
-              <FontAwesome
-                name={error ? "close" : "check-circle-o"}
-                size={64}
-                color={ColorsBarber.dark.textColor}
-              />
-            }
-            title={error || success}
-            buttonText="OK"
-          />
-        )}
+      <View style={styles.header}>
+        <BrandLogo height={56} />
+        <AppText variant="displayLg" style={styles.title}>
+          {localization.LOGIN.title}
+        </AppText>
+        <AppText color="inkMuted">{localization.LOGIN.description}</AppText>
       </View>
+
+      <TextField
+        label={localization.EMAIL.label}
+        value={email}
+        onChangeText={handleEmailChange}
+        placeholder={localization.EMAIL.placeholder}
+        onSubmitEditing={() => passwordInputRef.current?.focus()}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        returnKeyType="next"
+        error={emailError}
+        left={<Icon name="email" size="sm" color="inkMuted" />}
+      />
+      <PasswordField
+        ref={passwordInputRef}
+        label={localization.PASSWORD.label}
+        value={password}
+        onChangeText={handlePasswordChange}
+        placeholder={localization.PASSWORD.placeholder}
+      />
+
+      <Pressable onPress={forgotPassHandler} hitSlop={8} style={styles.forgot}>
+        <AppText variant="bodySm" bold style={styles.link}>
+          {localization.LOGIN.forgot}
+        </AppText>
+      </Pressable>
+
+      <View style={styles.foot}>
+        <Button loading={loadingLogin === "login"} onPress={handleLogin} title={localization.LOGIN.submitBtn} />
+      </View>
+
+      {isMessage && (
+        <MessageDialog
+          isOpen={isMessage}
+          onClose={!error ? confirmHandler : cancelHandler}
+          onConfirm={!error ? confirmHandler : cancelHandler}
+          icon={<Icon name={error ? "close" : "check"} size={32} />}
+          title={error || success}
+          buttonText="OK"
+        />
+      )}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  container: {
-    alignItems: "center",
-    maxWidth: 400,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  logo: {
-    height: 250,
-    resizeMode: "contain",
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  captureContainer: {
-    alignItems: "center",
-  },
-  mainTitle: {
-    fontSize: 22,
-    fontFamily: "OldStandard-Bold",
-    color: ColorsBarber.dark.textColor,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-  },
-  input: {
-    backgroundColor: ColorsBarber.dark.inputField,
-    color: ColorsBarber.dark.textColorInput,
-    padding: 15,
-    borderRadius: 8,
-    fontSize: 16,
-    fontFamily: "OldStandard-Regular",
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  content: { flexGrow: 1, paddingHorizontal: 16 },
+  header: { gap: 8, marginBottom: 24 },
+  title: { marginTop: 16 },
+  forgot: { alignSelf: "flex-end", marginTop: 12 },
+  link: { textDecorationLine: "underline" },
+  // design: primary action at the bottom, reachable with the thumb
+  foot: { flex: 1, justifyContent: "flex-end", marginTop: 32 },
+}));

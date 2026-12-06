@@ -1,110 +1,65 @@
-import { View, Text, StyleSheet } from "react-native";
-import useEmail from "./hooks/useEmail";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { AppText, BackButton, Button, Icon, MessageDialog, Screen, TextField } from "@/components/ui";
+import { makeStyles } from "@/theme";
+import { View } from "react-native";
+import useEmail from "./hooks/useEmail";
 import useEmailOtpCode from "./hooks/useEmailOtpCode";
-import WrapperAuth from "./../../wrapper/WrapperAuth";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { SharedInput } from "@/shared-components/SharedInput";
-import { SharedButton } from "@/shared-components/SharedButton";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { FontAwesome } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { ColorsBarber } from "@/constants/Colors";
 
+/** Admin02 Zaboravljena lozinka: email → send code. */
 const ForgotPasswordComponent = () => {
+  const styles = useStyles();
   const { email, emailError, handleEmailChange } = useEmail();
-
   const { localization } = useLocalization();
+  const { checkEmailValidation, error, setError, isLoading } = useEmailOtpCode();
 
-  const { checkEmailValidation, error, setError, isLoading } =
-    useEmailOtpCode();
-
-  const navHandler = () => {
-    checkEmailValidation(email);
-  };
-
-  const confirmHandler2 = () => {
-    setError(null);
-  };
   return (
-    <WrapperAuth>
-      <SharedBackButton
-        onPress={router.back}
-        absolutePosition={false}
-        styleBtn={{ marginBottom: 30 }}
-      />
+    <Screen mode="form">
+      <BackButton style={styles.back} />
 
-      <View style={styles.container}>
-        <View>
-          <Text style={styles.mainTitle}>
-            {localization.FORGOT_PASSWORD.title}
-          </Text>
-
-          <Text style={styles.subtitle}>
-            {localization.FORGOT_PASSWORD.subtitle}
-          </Text>
-        </View>
-        <View>
-          <SharedInput
-            label={localization.EMAIL.label}
-            value={email}
-            onChangeText={handleEmailChange}
-            placeholder={localization.EMAIL.placeholder}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={styles.input}
-            error={emailError}
-          />
-        </View>
-      </View>
-
-      <View>
-        <SharedButton
-          disabled={emailError.length > 0 && email.length > 0}
-          onPress={navHandler}
-          loading={isLoading}
-          text={localization.FORGOT_PASSWORD.submitBtn}
+      <View style={styles.body}>
+        <AppText variant="displayLg">{localization.FORGOT_PASSWORD.title}</AppText>
+        <AppText color="inkMuted" style={styles.subtitle}>
+          {localization.FORGOT_PASSWORD.subtitle}
+        </AppText>
+        <TextField
+          label={localization.EMAIL.label}
+          value={email}
+          onChangeText={handleEmailChange}
+          placeholder={localization.EMAIL.placeholder}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          error={emailError}
+          left={<Icon name="email" size="sm" color="inkMuted" />}
         />
       </View>
 
+      <Button
+        style={styles.submit}
+        disabled={emailError.length > 0 && email.length > 0}
+        onPress={() => checkEmailValidation(email)}
+        loading={isLoading}
+        title={localization.FORGOT_PASSWORD.submitBtn}
+      />
+
       {Boolean(error) && (
-        <SharedMessage
-          isOpen={error?.length > 0 ? true : false}
-          onClose={confirmHandler2}
-          onConfirm={confirmHandler2}
-          icon={
-            <FontAwesome
-              name={error?.length && "close"}
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
+        <MessageDialog
+          isOpen={error?.length > 0}
+          onClose={() => setError(null)}
+          onConfirm={() => setError(null)}
+          icon={<Icon name="close" size={32} />}
           title={error}
           buttonText={localization.OK.label}
         />
       )}
-    </WrapperAuth>
+    </Screen>
   );
 };
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: ColorsBarber.dark.background },
-  mainTitle: {
-    fontSize: 22,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-  },
-  subtitle: {
-    fontSize: 16,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Regular",
-  },
-  input: {
-    backgroundColor: ColorsBarber.dark.inputField,
-    color: ColorsBarber.dark.textColorInput,
-    padding: 15,
-    borderRadius: 8,
-    fontSize: 16,
-    fontFamily: "OldStandard-Regular",
-  },
-});
+
+const useStyles = makeStyles(() => ({
+  back: { alignSelf: "flex-start", marginTop: 16, marginBottom: 16 },
+  body: { flex: 1 },
+  subtitle: { marginTop: 8, marginBottom: 8 },
+  submit: { marginTop: 24, marginBottom: 32 },
+}));
+
 export default ForgotPasswordComponent;

@@ -1,9 +1,10 @@
 // components/OtpInput.js
-import { ColorsBarber } from "@/constants/Colors";
 import React, { useRef } from "react";
-import { View, TextInput, StyleSheet } from "react-native";
+import { View, TextInput } from "react-native";
+import { fonts, makeStyles, radii } from "@/theme";
 
 const OtpInput = ({ code, setCode, maxLength = 6 }) => {
+  const styles = useStyles();
   const inputs = useRef([]);
 
   const handleChange = (text, index) => {
@@ -41,25 +42,20 @@ const OtpInput = ({ code, setCode, maxLength = 6 }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    gap: 10,
-    justifyContent: "center",
-    marginVertical: 20,
-  },
+const useStyles = makeStyles((colors) => ({
+  container: { flexDirection: "row", gap: 8, justifyContent: "center", marginVertical: 24 },
   input: {
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    backgroundColor: ColorsBarber.dark.item,
-    color: ColorsBarber.dark.textColor,
-    borderRadius: 10,
-    width: 50,
-    height: 60,
-    fontSize: 24,
+    width: 48,
+    height: 56,
+    borderRadius: radii.sm,
+    borderWidth: 1.5,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+    color: colors.ink,
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 22,
     textAlign: "center",
-    fontFamily: "OldStandard-Bold",
   },
-});
+}));
 
 export default OtpInput;
