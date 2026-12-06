@@ -107,7 +107,7 @@ function ConfirmReservation() {
       </View>
       <ScrollView contentContainerStyle={s.content}>
         <Card>
-          <Text style={s.svc}>{localization.code === "en" ? serviceNameEn : serviceNameLocal}</Text>
+          <Text style={s.svc}>{localization.code === "sr" ? serviceNameLocal : serviceNameEn}</Text>
           <Text style={s.meta}>
             {formatDuration(Number(serviceDuration))} · {formatPrice(Number(servicePrice))}
           </Text>

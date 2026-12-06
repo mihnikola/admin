@@ -22,6 +22,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { convertDateDetails, convertNowDateTimestamp } from "@/helpers";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { displayText, fonts, makeStyles } from "@/theme";
+import { apiName } from "@/lib/languages";
 
 /** Detalj rezervacije (Admin06/07). Actions and their conditions are unchanged. */
 function ResevationNotificationScreen() {
@@ -102,7 +103,7 @@ function ResevationNotificationScreen() {
             ? { status: "done", label: localization.STATUS.completed }
             : { status: "confirmed", label: localization.STATUS.approved };
 
-  const name = (svc) => (localization.code === "en" ? svc?.name?.nameEn : svc?.name?.nameLocal);
+  const name = (svc) => (apiName(svc?.name, localization.code));
   const services = data
     ? [data.service, ...(data.otherServices ?? []).map((o) => o?.service)].filter(Boolean)
     : [];

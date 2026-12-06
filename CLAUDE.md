@@ -2,7 +2,10 @@
 
 Expo (SDK 58, RN 0.88, expo-router) admin app of the barber/salon booking system: the salon's
 employees manage reservations, requests, clients, services, barbers, locations, absences.
-User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationContext`.
+UI languages: sr (default), en, de, es, it, ru, el via `contexts/LocalizationContext`
+(strings `helpers/*-locale.js`, map `helpers/locales.js`; names/months/formats `lib/languages.ts`).
+The backend knows only sr/en: `serverLanguage()` maps every other code to "en" (Language header,
+changeLanguage), and API names `{nameLocal,nameEn}` go through `apiName()` (sr → local, else en).
 
 ## Related projects (read-only from here)
 - **Client app** `../mobile-barber` — NEVER modify. Its `theme/`, `components/ui/`, `lib/format`
@@ -92,5 +95,8 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
 - **2026-12-06** Danas absence row renamed to "Pregled odsustva" (user: keep the row, only the title).
   Fixes: useSettings lost its return; absence pickers rendered without workHours; absence range
   check compared formatted strings.
+- **2026-12-06** Added languages de/es/it/ru/el (user request): full translations (same keys as
+  en, en fallback for missing keys), picker shows native names, calendar/date/price formats per
+  language. Fixes: Kalendar height + theme switch, Zahtevi shows load errors, Klijenti count by title.
 
 Keep this log updated after each commit.

@@ -7,6 +7,7 @@ import { Button, Icon, ListGroup, ListRow, Loader, MessageDialog, Radio, Screen 
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fonts, makeStyles } from "@/theme";
 import useStatusNotification from "../hooks/useStatusNotification";
+import { apiName } from "@/lib/languages";
 
 /** Odobravanje (Admin32): how reservations get approved. */
 const StatusReservationConfirmation = () => {
@@ -48,7 +49,7 @@ const StatusReservationConfirmation = () => {
             {(notificationStatuses ?? []).map((item) => (
               <ListRow
                 key={item._id}
-                label={localization.code === "en" ? item.name.nameEn : item.name.nameLocal}
+                label={apiName(item.name, localization.code)}
                 onPress={() => changeStatusNotification(item)}
                 right={<Radio selected={item._id === notificationData?._id} />}
               />

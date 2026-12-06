@@ -11,6 +11,7 @@ import { convertTimeHandler } from "@/helpers";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { longDayLabel } from "@/lib/dates";
 import { makeStyles } from "@/theme";
+import { apiName } from "@/lib/languages";
 
 /** Danas (Admin03): current / next client, shortcuts to calendar, requests and absences. */
 export default function HomeScreen() {
@@ -55,7 +56,7 @@ export default function HomeScreen() {
   const meta = (data) => {
     const svc = data?.service;
     if (!svc) return undefined;
-    const name = localization.code === "en" ? svc.name?.nameEn : svc.name?.nameLocal;
+    const name = apiName(svc.name, localization.code);
     return [name, svc.duration ? formatDuration(svc.duration) : null, svc.price != null ? formatPrice(svc.price) : null]
       .filter(Boolean)
       .join(" · ");

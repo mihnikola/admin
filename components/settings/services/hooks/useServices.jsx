@@ -4,6 +4,7 @@ import axios from "axios";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useServicesStore } from "@/contexts/ServiceContext";
+import { apiName } from "@/lib/languages";
 
 const useServices = () => {
   const { serviceData, setServicesData, serviceCategory } = useServicesStore();
@@ -47,7 +48,7 @@ const useServices = () => {
   const navigateToCategory = (data) => {
     router.push({
       pathname: "/(tabs)/(03_settings)/getCategories",
-      params: { categoryId: data?.category?._id || null, name: localization.code === 'en' ? data?.name?.nameEn : data?.name?.nameLocal, serviceId: data?._id || data?.id },
+      params: { categoryId: data?.category?._id || null, name: apiName(data?.name, localization.code), serviceId: data?._id || data?.id },
     });
 
   }
@@ -257,7 +258,7 @@ const useServices = () => {
       params: {
         categoryId: responseAdd?.data?.category || responseAdd?.data?.categoryId,
         serviceId: responseAdd?.data?._id || responseAdd?.data?.id,
-        name: localization.code === 'en' ? responseAdd?.data?.name?.nameEn : responseAdd?.data?.name?.nameLocal
+        name: apiName(responseAdd?.data?.name, localization.code)
       }
     })
   };

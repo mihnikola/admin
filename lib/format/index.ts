@@ -1,3 +1,5 @@
+import { language } from "@/lib/languages";
+
 /** Small display formatters (same as mobile-barber lib/format). */
 
 /** 4.25 → 4.3 (one decimal). `undefined` → NaN, as before. */
@@ -27,7 +29,7 @@ export const formatDuration = (minutes?: number | string | null) => (isNum(minut
 export const formatPrice = (value?: number | string | null, code: string = "sr") => {
   if (!isNum(value)) return "";
   const n = Math.round(Number(value));
-  const sep = code === "en" ? "," : ".";
+  const sep = language(code).thousands;
   const grouped = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
   return `${n < 0 ? "-" : ""}${grouped} RSD`;
 };

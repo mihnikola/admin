@@ -9,6 +9,9 @@ import {
   dayNamesShortRs,
   monthNamesRs,
 } from "./locale-calendar-rs";
+import { LANGUAGES } from "@/lib/languages";
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const calendarLocales = (defaultLocaleCode) => {
   LocaleConfig.locales["en"] = {
@@ -22,6 +25,15 @@ export const calendarLocales = (defaultLocaleCode) => {
     dayNames: dayNamesRs,
     dayNamesShort: dayNamesShortRs,
   };
+
+  LANGUAGES.filter((l) => l.code !== "sr" && l.code !== "en").forEach((l) => {
+    LocaleConfig.locales[l.code] = {
+      monthNames: l.months.map(cap),
+      monthNamesShort: l.monthsShort,
+      dayNames: l.weekdays,
+      dayNamesShort: l.weekdaysShort,
+    };
+  });
 
   LocaleConfig.defaultLocale = defaultLocaleCode;
 };

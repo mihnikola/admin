@@ -5,6 +5,7 @@ import { EmptyState, Pressable, StatusBadge } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { convertTimeHandler } from "@/helpers";
 import { fonts, makeStyles, radii, cardShadow } from "@/theme";
+import { apiName } from "@/lib/languages";
 
 /** Status of a calendar event → badge + agenda row look (same rules as before). */
 const describe = (item, L) => {
@@ -51,7 +52,7 @@ const EventTimelineList = ({ events, error, criteriaDate }) => {
       {events.map((item) => {
         const d = describe(item, localization);
         const service =
-          (localization.code === "en" ? item?.name?.nameEn : item?.name?.nameLocal) +
+          (apiName(item?.name, localization.code)) +
           (item?.otherServices?.length > 0 ? " + " + localization.SERVICES.plus : "");
         return (
           <View key={item.id} style={s.row}>

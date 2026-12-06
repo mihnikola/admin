@@ -1,5 +1,6 @@
 import { ChoiceSheet } from "@/components/admin";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { apiName } from "@/lib/languages";
 
 /** Approval-type picker sheet (Admin23). */
 function BarbersStatuses({ statuses, modalVisible, setModalVisible, handleStatusSelect, selected }) {
@@ -11,7 +12,7 @@ function BarbersStatuses({ statuses, modalVisible, setModalVisible, handleStatus
       title={localization.BARBERS.typeApproval}
       items={statuses}
       selectedId={selected?._id}
-      getLabel={(item) => (localization.code === "en" ? item.name.nameEn : item.name.nameLocal)}
+      getLabel={(item) => (apiName(item.name, localization.code))}
       onSelect={handleStatusSelect}
       okText={localization.BUTTONS.ok}
     />

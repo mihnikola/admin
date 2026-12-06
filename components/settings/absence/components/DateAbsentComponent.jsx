@@ -5,6 +5,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import DatePickerModal from './DatePickerModal';
 import { Icon, Pressable } from "@/components/ui";
 import { usePickStyles } from "./TimeAbsentComponent";
+import { language } from "@/lib/languages";
 function DateAbsentComponent({
   setShowDate,
   date,
@@ -14,7 +15,7 @@ function DateAbsentComponent({
 }) {
   const s = usePickStyles();
   const { localization } = useLocalization();
-  const locale = localization.code === "sr" ? "sr-Latn-RS" : "en-GB";
+  const locale = language(localization.code).intl;
   const [tempDate, setTempDate] = useState(date || new Date());
 
   const datePart = date ? new Intl.DateTimeFormat(locale, {

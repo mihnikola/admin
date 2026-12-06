@@ -7,6 +7,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { convertTimeHandler } from "@/helpers";
 import { monthShort } from "@/lib/dates";
 import { fonts, makeStyles } from "@/theme";
+import { apiName } from "@/lib/languages";
 
 /** RequestCard (Admin08): date tile, client, service; opens the reservation detail to approve/reject. */
 const RequirementComponentItem = ({ item }) => {
@@ -26,7 +27,7 @@ const RequirementComponentItem = ({ item }) => {
   };
 
   const service =
-    (localization.code === "en" ? item?.name?.nameEn : item?.name?.nameLocal) +
+    (apiName(item?.name, localization.code)) +
     (item?.otherServices?.length > 0 ? " + " + localization.SERVICES.plus : "");
 
   return (

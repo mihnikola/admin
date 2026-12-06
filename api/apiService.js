@@ -1,5 +1,6 @@
 // src/api/apiService.js
 import { getLanguageValue } from "@/helpers/language";
+import { serverLanguage } from "@/lib/languages";
 import { getStorage } from "@/helpers/token";
 import axios from "axios";
 import { showGlobalMessage } from "@/helpers/error-handler";
@@ -32,11 +33,8 @@ instance.interceptors.request.use(
     if (timeZoneValue) {
       config.headers["Time-Zone"] = timeZoneValue;
     }
-    if (languageValue) {
-      config.headers["Language"] = languageValue;
-    } else {
-      config.headers["Language"] = "sr";
-    }
+    // the backend only has sr/en; other app languages talk to it in English
+    config.headers["Language"] = serverLanguage(languageValue);
     config.headers["X-Tenant-Id"] = tenantId;
 
     return config;

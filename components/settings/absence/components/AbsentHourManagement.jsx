@@ -8,6 +8,7 @@ import { Button, ConfirmDialog, EmptyState, Icon, MessageDialog, Screen, Skeleto
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fonts, makeStyles } from "@/theme";
+import { language } from "@/lib/languages";
 import useAbsentHours from "../hooks/useAbsentHours";
 import DateAbsentComponent from "./DateAbsentComponent";
 import TimeAbsentComponent from "./TimeAbsentComponent";
@@ -141,8 +142,16 @@ const AbsentHourManagement = () => {
         `Do: ${toValue}\n`;
 
       setIsConfirmation(true);
+      const A = localization.SETTINGS.ABSENTHOURS;
       setConfirmationText(
-        localization.code === "en" ? confirmationEn : confirmationSr,
+        localization.code === "sr"
+          ? confirmationSr
+          : localization.code === "en"
+            ? confirmationEn
+            : `${A.capture}
+${A.from} ${fromValue}
+${A.to} ${toValue}
+`,
       );
     }
   };
@@ -179,7 +188,7 @@ const AbsentHourManagement = () => {
         hour12: false,
       }).format(data);
 
-      const connector = localization.code === "en" ? "at" : "u";
+      const connector = language(localization.code).at;
 
       return `${datePart} ${connector} ${timePart}`;
     }

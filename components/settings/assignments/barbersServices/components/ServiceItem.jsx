@@ -4,6 +4,7 @@ import { Card, Icon, MetaRow } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { fonts, makeStyles, radii } from "@/theme";
+import { apiName } from "@/lib/languages";
 
 /** PickRow (Admin11/24): service thumb, name, duration · price, check when assigned. */
 const ServiceItem = ({ item, toggleService }) => {
@@ -15,7 +16,7 @@ const ServiceItem = ({ item, toggleService }) => {
       {item.image ? <Image source={{ uri: item.image }} style={s.thumb} /> : <View style={s.thumb} />}
       <View style={s.body}>
         <Text style={s.name} numberOfLines={2}>
-          {localization.code === "en" ? item.name?.nameEn : item.name?.nameLocal}
+          {apiName(item.name, localization.code)}
         </Text>
         <MetaRow icon="clock">
           {formatDuration(item.duration)} · {formatPrice(item.price)}

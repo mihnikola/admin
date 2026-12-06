@@ -1,32 +1,21 @@
 import { SubHeader } from "@/components/admin";
 import { ListGroup, ListRow, Radio, Screen } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { LANGUAGES } from "@/lib/languages";
 
-type Language = { code: "en" | "sr"; label: string };
-
-const LABELS = {
-  sr: { en: "Engleski", sr: "Srpski" },
-  en: { en: "English", sr: "Serbian" },
-};
-
-/** Jezik: radio list of the app languages. */
+/** Jezik: radio list of the app languages, each shown by its own name ("Deutsch", "Русский"…). */
 const ChangeLanguage = () => {
   const { changeLocalization, localization } = useLocalization();
-  const labels = LABELS[localization.code as keyof typeof LABELS] ?? LABELS.en;
-  const languages: Language[] = [
-    { code: "sr", label: labels.sr },
-    { code: "en", label: labels.en },
-  ];
 
   return (
     <Screen>
       <SubHeader title={localization.SETTINGS.changeLanguage.capture} />
       <ListGroup>
-        {languages.map((item) => (
+        {LANGUAGES.map((item) => (
           <ListRow
             key={item.code}
-            label={item.label}
-            onPress={() => changeLocalization(item)}
+            label={item.native}
+            onPress={() => changeLocalization({ code: item.code })}
             right={<Radio selected={localization.code === item.code} />}
           />
         ))}

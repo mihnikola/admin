@@ -1,32 +1,28 @@
+import { language } from "./languages";
+
 /**
  * Date labels for the admin UI without relying on Intl locale data (Hermes ships few locales).
- * `code` is the localization code: "sr" | "en".
+ * `code` is the localization code (see lib/languages).
  */
-const MONTHS = {
-  sr: ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"],
-  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-};
-const WEEKDAYS = {
-  sr: ["nedelja", "ponedeljak", "utorak", "sreda", "četvrtak", "petak", "subota"],
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-};
-
-type Code = keyof typeof MONTHS;
-const pick = (code: string): Code => (code === "en" ? "en" : "sr");
 
 export const monthShort = (value: Date | string | number, code: string) =>
-  MONTHS[pick(code)][new Date(value).getMonth()];
+  language(code).monthsShort[new Date(value).getMonth()];
 
 export const weekdayLong = (value: Date | string | number, code: string) =>
-  WEEKDAYS[pick(code)][new Date(value).getDay()];
+  language(code).weekdays[new Date(value).getDay()];
 
-/** "ponedeljak, 7. dec" / "Monday, Dec 7". */
+/** "ponedeljak, 7. dec" / "Monday, Dec 7" / "Montag, 7. Dez." … */
 export const longDayLabel = (value: Date | string | number, code: string) => {
   const d = new Date(value);
-  const c = pick(code);
-  return c === "en"
-    ? `${WEEKDAYS.en[d.getDay()]}, ${MONTHS.en[d.getMonth()]} ${d.getDate()}`
-    : `${WEEKDAYS.sr[d.getDay()]}, ${d.getDate()}. ${MONTHS.sr[d.getMonth()]}`;
+  const l = language(code);
+  return l.dayLabel(l.weekdays[d.getDay()], d.getDate(), l.monthsShort[d.getMonth()]);
+};
+
+/** "7. decembar 2026." / "December 7, 2026" / "7 декабря 2026" … */
+export const fullDateLabel = (value: Date | string | number, code: string) => {
+  const d = new Date(value);
+  const l = language(code);
+  return l.fullDate(d.getDate(), (l.monthsGenitive ?? l.months)[d.getMonth()], d.getFullYear());
 };
 
 /** "14:50" in local time. */

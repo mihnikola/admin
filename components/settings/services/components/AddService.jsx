@@ -11,6 +11,7 @@ import { makeStyles } from "@/theme";
 import ImageCompress from "../../sharedComponents/ImageCompress";
 import CategoryComponent from "./CategoryComponent";
 import ServiceInput from "./ServiceInput";
+import { apiName } from "@/lib/languages";
 
 /** Usluga forma (Admin20): photo, names, price, duration, category; save / delete. */
 const AddService = () => {
@@ -59,9 +60,7 @@ const AddService = () => {
           selectedImgHandler(data?.image);
           setEditingId(data?._id || data?.id);
 
-          const catName = localization.code === 'en'
-            ? data?.category?.name?.nameEn
-            : data?.category?.name?.nameLocal;
+          const catName = apiName(data?.category?.name, localization.code);
 
           setCategoryName(catName || null);
           setCategoryId(data?.category?._id || null);
@@ -72,9 +71,7 @@ const AddService = () => {
 
   useEffect(() => {
     if (requestData) {
-      const catNameRequest = localization.code === 'en'
-        ? requestData?.name?.nameEn
-        : requestData?.name?.nameLocal;
+      const catNameRequest = apiName(requestData?.name, localization.code);
 
       setCategoryName(catNameRequest || null);
       setCategoryId(requestData?._id || null);
@@ -171,7 +168,7 @@ const AddService = () => {
       };
 
       setRequestData(newService);
-      router.push({ pathname: "/(tabs)/(03_settings)/getCategories", params: { name: localization.code === 'en' ? nameEn : nameLocal } })
+      router.push({ pathname: "/(tabs)/(03_settings)/getCategories", params: { name: localization.code === "sr" ? nameLocal : nameEn } })
     }
 
 
@@ -195,7 +192,7 @@ const AddService = () => {
       pathname: "/(tabs)/(03_settings)/getCategories",
       params:
       {
-        name: localization.code === 'en' ? nameEn : nameLocal,
+        name: localization.code === "sr" ? nameLocal : nameEn,
         categoryId: categoryId || null,
         serviceId: editingId || null
       }

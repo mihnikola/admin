@@ -1,4 +1,5 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { fullDateLabel, weekdayLong } from "@/lib/dates";
 import {
   dayNamesRs,
   dayNamesShortRs,
@@ -212,6 +213,10 @@ export const convertDateDetails = (item) => {
   const date = new Date(year, month - 1, day);
 
   const { localization } = useLocalization();
+  // added languages (de/es/it/ru/el) use lib/languages; sr/en keep their old format
+  if (localization.code !== "sr" && localization.code !== "en") {
+    return `${weekdayLong(date, localization.code)}, ${fullDateLabel(date, localization.code)}`;
+  }
   let weekdays = [];
   if (localization.code === "en") {
     weekdays = dayNamesEng;
