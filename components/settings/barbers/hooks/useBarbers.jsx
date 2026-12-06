@@ -169,6 +169,7 @@ const useBarbers = () => {
         : `${baseUrl}/admin/users`;
 
       const method = isEdit ? "put" : "post";
+      const tenantId = process.env.EXPO_PUBLIC_TENANT_ID;
 
       const response = await axios({
         method,
@@ -176,7 +177,8 @@ const useBarbers = () => {
         data: formData,
         headers: {
           "Content-Type": "multipart/form-data",
-          "Accept-Language": localization.code,
+          "Language": localization.code,
+          "X-Tenant-Id": tenantId
         },
       });
       if (response.status === 202) {
@@ -239,19 +241,19 @@ const useBarbers = () => {
     setIsMessage(false);
 
     const { id, name, isEdit } = paramsData;
-    if(!isEdit){
+    if (!isEdit) {
 
-    router.push({
-      pathname: "/(tabs)/(03_settings)/servicesBarbers",
-      params: {
-        id,
-        name,
-      },
-    });
-  }else{
-        // router.dismiss(1);
-    router.back();
-  }
+      router.push({
+        pathname: "/(tabs)/(03_settings)/servicesBarbers",
+        params: {
+          id,
+          name,
+        },
+      });
+    } else {
+      // router.dismiss(1);
+      router.back();
+    }
 
   };
 

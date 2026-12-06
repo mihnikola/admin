@@ -99,10 +99,10 @@ const AddCategory = () => {
             </View>
             <View style={{ marginTop: 10 }}>
               <SharedInput
-                label={localization.CATEGORY.titleEn}
+                label={localization.CATEGORY.titleLocal}
                 value={categoryNameLocal}
                 onChangeText={setCategoryNameLocal}
-                placeholder={localization.CATEGORY.enterEn}
+                placeholder={localization.CATEGORY.enterLocal}
                 style={styles.input}
               />
             </View>

@@ -19,8 +19,12 @@ instance.interceptors.request.use(
     const languageValue = await getLanguageValue();
     const timeZoneValue = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-        // const tenantId = "salon_jasar";
-    // const tenantId = "salon_test";
+    const tenantId = process.env.EXPO_PUBLIC_TENANT_ID;
+
+    if (!tenantId) {
+      throw new Error("EXPO_PUBLIC_TENANT_ID is not configured");
+    }
+
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -33,12 +37,7 @@ instance.interceptors.request.use(
     } else {
       config.headers["Language"] = "sr";
     }
-    //  if (tenantId) {
-    //   config.headers["x-tenant-id"] = tenantId;
-    // } else {
-    //   // Možeš staviti i neki podrazumevani test tenant ako želiš dok se korisnik ne uloguje
-    //   config.headers["x-tenant-id"] = "salon_test";
-    // }
+    config.headers["X-Tenant-Id"] = tenantId;
 
     return config;
   },
