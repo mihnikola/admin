@@ -19,12 +19,17 @@ const formatDate = (date) => {
   return { dateString: `${year}-${month}-${day}` };
 };
 
+// one week row = 38 (day cell) + 2 × WEEK_MARGIN; header (month title + weekday names) ≈ 96
+const WEEK_MARGIN = 3;
+const WEEK_ROW = 38 + 2 * WEEK_MARGIN;
+
 const getCalendarHeight = (dateString) => {
-  const date = new Date(dateString);
-  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
-  const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  // parse "YYYY-MM-DD" as local parts (new Date("YYYY-MM-DD") is UTC midnight)
+  const [y, m] = String(dateString).split("-").map(Number);
+  const firstDay = new Date(y, m - 1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
   const weeks = Math.ceil((firstDay + daysInMonth) / 7);
-  return weeks * 44 + 90;
+  return weeks * WEEK_ROW + 96;
 };
 
 /** Kalendar (Admin04/05): month calendar + agenda of the selected day + add-reservation FAB. */
@@ -107,6 +112,7 @@ const DateComponent = () => {
     arrowColor: colors.ink,
     dayTextColor: colors.ink,
     textDisabledColor: colors.inkFaint,
+    weekVerticalMargin: WEEK_MARGIN,
   };
 
   const renderDay = ({ date }) => {
@@ -152,6 +158,7 @@ const DateComponent = () => {
             minDate={localDateString}
             horizontal
             pagingEnabled
+            calendarHeight={calendarHeight ?? undefined}
             markedDates={checkDates}
             dayComponent={renderDay}
           />
