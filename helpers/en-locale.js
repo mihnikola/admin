@@ -18,6 +18,7 @@ export const ENG_LOCALIZATION = {
   ADDRESERVATION: {
     add: "Add reservation",
     fab: "Reservation",
+    step: (n, t) => `Step ${n} of ${t}`,
   },
   code: "en",
   HOME: {

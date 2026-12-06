@@ -1,92 +1,41 @@
-import { ColorsBarber } from "@/constants/Colors";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
-import { FontAwesome } from "@expo/vector-icons";
-import { View, Image, Text } from "react-native";
-import { StyleSheet } from "react-native";
+import { Image, Text, View } from "react-native";
 
+import { Card, Icon, MetaRow } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { formatDuration, formatPrice } from "@/lib/format";
+import { fonts, makeStyles, radii } from "@/theme";
+
+/** PickRow (Admin11/24): service thumb, name, duration · price, check when assigned. */
 const ServiceItem = ({ item, toggleService }) => {
+  const s = useStyles();
   const { localization } = useLocalization();
 
   return (
-    <TouchableOpacity
-      style={styles.serviceItem}
-      onPress={() => toggleService(item)}
-    >
-      <View style={styles.servicePositionDeatils}>
-        <Image source={{ uri: item.image }} style={styles.image} />
-        <View style={styles.serviceInfo}>
-          <Text style={styles.serviceTextName}>
-            {localization.code === "en"
-              ? item.name.nameEn
-              : item.name.nameLocal}
-          </Text>
-          <Text style={styles.serviceText}>{item.price} RSD</Text>
-          <Text style={styles.serviceText}>{item.duration} MIN</Text>
-        </View>
+    <Card onPress={() => toggleService(item)} style={[s.row, item.assigned && s.rowOn]}>
+      {item.image ? <Image source={{ uri: item.image }} style={s.thumb} /> : <View style={s.thumb} />}
+      <View style={s.body}>
+        <Text style={s.name} numberOfLines={2}>
+          {localization.code === "en" ? item.name?.nameEn : item.name?.nameLocal}
+        </Text>
+        <MetaRow icon="clock">
+          {formatDuration(item.duration)} · {formatPrice(item.price)}
+        </MetaRow>
       </View>
-      <View style={styles.actionButton}>
-        {item.assigned && (
-          <FontAwesome
-            name="check-circle"
-            size={32}
-            color={ColorsBarber.dark.textColor}
-          />
-        )}
-      </View>
-    </TouchableOpacity>
+      {item.assigned !== undefined ? (
+        <Icon name={item.assigned ? "check" : "circle"} size="md" color={item.assigned ? "ink" : "lineStrong"} />
+      ) : (
+        <Icon name="chevronRight" size="sm" color="inkMuted" />
+      )}
+    </Card>
   );
 };
 
-const styles = StyleSheet.create({
-  serviceItem: {
-    backgroundColor: ColorsBarber.dark.item,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 12,
-    marginBottom: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    // Suptilna senka za Android
-    elevation: 2,
-  },
-  centerCheckMark: {
-    justifyContent: "center",
-  },
-  servicePositionDeatils: {
-    gap: 10,
-    alignItems: "flex-start",
-    flexDirection: "row",
-  },
-  image: {
-    width: 75,
-    height: 75,
-    borderRadius: 20,
-  },
-  serviceInfo: {
-    alignSelf: "center",
-  },
-  serviceText: {
-    color: ColorsBarber.dark.textColor,
-  },
-  serviceTextName: {
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    fontSize: 14,
-    flexWrap: "wrap",
-    flexShrink: 1,
-    maxWidth: 200,
-  },
-  actionButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    // backgroundColor: "#85b2bd", // Akcentovana boja za dodavanje
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5, borderColor: colors.transparent },
+  rowOn: { borderColor: colors.primary },
+  thumb: { width: 56, height: 56, borderRadius: radii.md, backgroundColor: colors.surfaceSunken },
+  body: { flex: 1, minWidth: 0 },
+  name: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
+}));
 
 export default ServiceItem;
