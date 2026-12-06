@@ -35,6 +35,7 @@ export const SRB_LOCALIZATION = {
     absenceManager: "Upravljanje odsustvima",
     listRequirements: "Lista zahteva",
     listAbsence: "Lista odsustva",
+    seeAll: "Sva",
     missed: "Propušten termin?",
     startBtn: "Započni",
     aboutUs: "Posetite nas",

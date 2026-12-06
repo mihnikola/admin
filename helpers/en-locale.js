@@ -30,6 +30,7 @@ export const ENG_LOCALIZATION = {
     absenceManager: "Absence Management",
     listRequirements: "List of requirements",
     listAbsence: "List of absences",
+    seeAll: "All",
     missed: "Missed treatman?",
     startBtn: "Get Started",
     reviews: "Reviews",

@@ -89,5 +89,9 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
   `useTheme().setMode`, user-approved). Zahtevi tab + Danas shortcut hidden when
   `userData.statusCheck.status === 1` (automatic approval) **and** nothing is pending; the tab
   layout loads userData, and saving the approval type re-fetches it.
+- **2026-12-06** Danas: "Upravljanje odsustvima" is a section with the next 3 absences
+  (`absenceData` from getHomeInfo) + "Sva" → `(01_home)/absence` (user request; replaces the row).
+  Fixes: useSettings lost its return; absence pickers rendered without workHours; absence range
+  check compared formatted strings.
 
 Keep this log updated after each commit.
