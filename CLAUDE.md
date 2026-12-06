@@ -38,9 +38,6 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
 - UI kit: `components/ui` (AppText, Button, TextField, Dialog, ConfirmDialog, ListRow, Card,
   StatusBadge, SegmentedTabs, Avatar, Icon, Screen, Loader…). `lib/format`: `formatPrice` → "1.600 RSD",
   `formatDuration` → "30 min".
-- Legacy (to be removed as screens migrate): `constants/Colors.ts` `ColorsBarber.dark.*`,
-  `fontFamily: "OldStandard-*"` (aliases of Barlow Condensed registered in `app/_layout.tsx`),
-  `shared-components/Shared*`.
 
 ## Local setup (gitignored, must exist)
 - `.env`: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_TENANT_ID` (required, login fails without them),
@@ -83,11 +80,11 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
 - `lib/dates.ts`: month/weekday labels without Intl (Hermes). Locale additions in
   `helpers/srb-locale.js` / `en-locale.js` (HOME.nextClient…, ADDRESERVATION.step(n,t), SETTINGS.SECTIONS…).
 - Lint: 31 errors → 21 (remaining are pre-existing setState-in-effect / undefined vars in hooks).
-- **Not redesigned, unreachable from UI** (no navigation leads there; awaiting user decision to
-  delete): `(01_home)/locations`, `(03_settings)/removeLocation`, `locationBarbers`,
-  `locationManagement`, `barbersServices`, `app/introScreen` (+ `components/Custom`,
-  `components/initialComponents`). They are the last users of `ColorsBarber`, OldStandard fonts
-  and `shared-components/Shared*` — delete them and those go too.
+- **Unreachable from UI, but redesigned and kept on user request** (no navigation leads there; do
+  not delete): `(01_home)/locations`, `(03_settings)/removeLocation` (button has no handler, as
+  before), `locationBarbers`, `locationManagement`, `barbersServices`, `app/introScreen`
+  (Custom + Pagination). With them done, `constants/Colors.ts`, all old `shared-components/Shared*`,
+  the OldStandard font aliases and their unused fonts/images were deleted.
 - **2026-12-06** Theme switch in Više → Aplikacija → Tema (Sistemska/Svetla/Tamna, ChoiceSheet,
   `useTheme().setMode`, user-approved). Zahtevi tab + Danas shortcut hidden when
   `userData.statusCheck.status === 1` (automatic approval) **and** nothing is pending; the tab

@@ -1,110 +1,50 @@
-import { useCompany } from "@/contexts/CompanyContext";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import ReservationContext from "@/contexts/ReservationContext";
-import SharedItemLocation from "@/shared-components/SharedItemLocation";
 import { router } from "expo-router";
 import { useContext } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import Loader from "../../../shared-components/Loader";
-import SharedCoverImage from "../../../shared-components/SharedCoverImage";
-import SharedTitle from "../../../shared-components/SharedTitle";
-import useFetchLocations from "../../../shared-hooks/useFetchLocations";
-import { ColorsBarber } from "@/constants/Colors";
+import { ScrollView } from "react-native";
 
+import { InlineNotice, SubHeader } from "@/components/admin";
+import { EmptyState, Icon, ListItem, Screen, SkeletonList } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import ReservationContext from "@/contexts/ReservationContext";
+import useFetchLocations from "@/shared-hooks/useFetchLocations";
+
+/** Pick the location of a new reservation, then continue to the calendar. */
 const Locations = () => {
-    const { reservation, updateReservation } = useContext(ReservationContext);
-    const { isLoading, error, locationsData } = useFetchLocations();
-    const { localization } = useLocalization();
-    const { company } = useCompany();
+  const { reservation, updateReservation } = useContext(ReservationContext);
+  const { isLoading, error, locationsData } = useFetchLocations();
+  const { localization } = useLocalization();
 
-    console.log("Locations+++", locationsData);
-    const redirectHandler = (location) => {
-        updateReservation({ ...reservation, location });
-        const pathName = "/(tabs)/(calendar)";
-        router.push({
-            pathname: pathName,
-            params: { backButton: true },
-        });
-    };
+  const redirectHandler = (location) => {
+    updateReservation({ ...reservation, location });
+    router.push({
+      pathname: "/(tabs)/(calendar)",
+      params: { backButton: true },
+    });
+  };
 
-    return (
-        <ScrollView style={styles.container}>
-            <SharedCoverImage image={company?.media?.coverImageAppointments} />
-            {/* <SharedCoverImage image={company?.media?.coverImageAppointments} /> */}
-            {!isLoading && <SharedTitle title={localization.PLACES.title} />}
-            {isLoading && <Loader />}
-            {!isLoading && locationsData?.length > 0 && (
-                <View style={styles.contentContainer}>
-                    {locationsData?.map((item) => (
-                        <SharedItemLocation
-                            key={item.id}
-                            data={item}
-                            redirectHandler={redirectHandler}
-                        />
-                    ))}
-                </View>
-            )}
-            {!isLoading && locationsData?.length === 0 && (
-                <View style={styles.contentContainer}>
-                    <Text style={styles.capture}>{localization.PLACES.notFound}</Text>
-                </View>
-            )}
-            {!isLoading && error && (
-                <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>{localization.PLACES.network}</Text>
-                </View>
-            )}
-        </ScrollView>
-    );
+  return (
+    <Screen>
+      <SubHeader title={localization.PLACES.title} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
+        {isLoading ? (
+          <SkeletonList count={3} />
+        ) : error ? (
+          <InlineNotice tone="danger">{localization.PLACES.network}</InlineNotice>
+        ) : locationsData?.length ? (
+          locationsData.map((item) => (
+            <ListItem
+              key={item.id}
+              title={item.address}
+              leading={<Icon name="locationDot" size="md" color="ink" />}
+              onPress={() => redirectHandler(item)}
+            />
+          ))
+        ) : (
+          <EmptyState icon="locationDot" title={localization.PLACES.notFound} />
+        )}
+      </ScrollView>
+    </Screen>
+  );
 };
 
 export default Locations;
-
-const styles = StyleSheet.create({
-    coverImage: {
-        width: "100%",
-        height: 200,
-        opacity: 0.4,
-    },
-    capture: {
-        fontSize: 20,
-        textAlign: "center",
-        padding: 20,
-       color:ColorsBarber.dark.textColor,
-    },
-
-    contentContainer: {
-        marginTop: 10,
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        alignContent: "center",
-    },
-
-    captureContainer: {
-        position: "absolute",
-        marginHorizontal: 15, // Side padding for the list
-    },
-
-
-    container: {
-        flex: 1,
-        flexDirection: "column",
-        backgroundColor: "black",
-    },
-    errorContainer: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "#000",
-        alignSelf: "center",
-        alignContent: "center",
-        height: 500,
-    },
-    errorText: {
-        marginhorizontal: 40,
-        fontSize: 16,
-        textAlign: "center",
-        color: "gray",
-    },
-});

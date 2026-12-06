@@ -1,80 +1,22 @@
-import { getInitialsName } from "@/helpers";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Text } from "react-native";
 
+import { Avatar, ListItem } from "@/components/ui";
+import { fonts, makeStyles } from "@/theme";
+
+/** PersonRow: team member → their services. */
 export default function BarberItem({ id, item, assignmentHandler }) {
-  const checkHandler = (item, id) => {
-    if (id) return;
-    assignmentHandler(item);
-  };
-  const initials = getInitialsName(item.name);
-
+  const s = useStyles();
   return (
-    <TouchableOpacity
-      style={styles.barberItem}
-      onPress={() => checkHandler(item, id)}
+    <ListItem
+      title={item.name}
+      leading={<Avatar uri={item.image} name={item.name} size="sm" />}
+      onPress={id ? undefined : () => assignmentHandler(item)}
     >
-      {item.image && (
-        <View>
-          <Image source={{ uri: item.image }} style={styles.image} />
-        </View>
-      )}
-
-      {!item.image && (
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
-      )}
-      <View style={{ width: "70%", marginLeft: 10 }}>
-        <View>
-          <Text style={styles.barberText}>{item.name}</Text>
-        </View>
-        {item.seniority && (
-          <View>
-            <Text style={styles.barberText}>{item.seniority.title}</Text>
-          </View>
-        )}
-      </View>
-    </TouchableOpacity>
+      {item.seniority?.title ? <Text style={s.meta}>{item.seniority.title}</Text> : null}
+    </ListItem>
   );
 }
 
-const styles = StyleSheet.create({
-  image: {
-    width: 60,
-    height: 60,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#333",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-    position: "relative",
-  },
-  avatarText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-    deletedAt: {
-    backgroundColor: "#000000",
-    opacity: 0.4,
-  },
-  barberItem: {
-    backgroundColor: "#000000",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderWidth: 1,
-    borderColor: "white",
-    padding: 20,
-    borderRadius: 8,
-    marginHorizontal: 20,
-    marginBottom: 5,
-  },
-  barberText: {
-    color: "#fff",
-    fontSize: 15,
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  meta: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted, marginTop: 2 },
+}));

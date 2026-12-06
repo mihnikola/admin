@@ -7,16 +7,6 @@ import { useMemo } from "react";
 
 import { fontAssets, ThemeProvider, useTheme } from "@/theme";
 
-/**
- * Legacy font aliases, kept only while screens still use `fontFamily: "OldStandard-*"`.
- * They always pointed at Barlow Condensed. Remove once every screen uses `typeScale` / `fonts`.
- */
-const legacyFonts = {
-  "OldStandard-Regular": require("@/assets/fonts/BarlowCondensed-Regular.ttf"),
-  "OldStandard-Bold": require("@/assets/fonts/BarlowCondensed-Bold.ttf"),
-  "OldStandard-Italic": require("@/assets/fonts/BarlowCondensed-Italic.ttf"),
-};
-
 /** Theme first: everything below (incl. the root stack) reads colors from it. */
 export default function RootLayout() {
   return (
@@ -29,7 +19,7 @@ export default function RootLayout() {
 function RootStack() {
   const { colors, scheme } = useTheme();
   const isConnected = useInternetGuard();
-  const [loaded, error] = useFonts({ ...fontAssets, ...legacyFonts });
+  const [loaded, error] = useFonts(fontAssets);
 
   const navigationTheme = useMemo(() => {
     const base = scheme === "dark" ? DarkTheme : DefaultTheme;

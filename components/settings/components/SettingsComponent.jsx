@@ -23,6 +23,8 @@ export default function SettingsComponent() {
   } = useSettings();
   const { mode, setMode } = useTheme();
   const [themeSheet, setThemeSheet] = useState(false);
+  // tolerate a locale object without THEME (e.g. kept in state across a Fast Refresh)
+  const themeText = localization?.SETTINGS?.THEME ?? {};
   const themeModes = [{ _id: "system" }, { _id: "light" }, { _id: "dark" }];
 
   useEffect(() => {
@@ -70,8 +72,8 @@ export default function SettingsComponent() {
               {section.id === "app" ? (
                 <ListRow
                   icon="theme"
-                  label={localization.SETTINGS.THEME.title}
-                  value={localization.SETTINGS.THEME[mode]}
+                  label={themeText.title}
+                  value={themeText[mode]}
                   onPress={() => setThemeSheet(true)}
                 />
               ) : null}
@@ -87,10 +89,10 @@ export default function SettingsComponent() {
       <ChoiceSheet
         visible={themeSheet}
         onClose={() => setThemeSheet(false)}
-        title={localization.SETTINGS.THEME.title}
+        title={themeText.title}
         items={themeModes}
         selectedId={mode}
-        getLabel={(o) => localization.SETTINGS.THEME[o._id]}
+        getLabel={(o) => themeText[o._id] ?? o._id}
         onSelect={(o) => setMode(o._id)}
         okText={localization.BUTTONS.ok}
       />

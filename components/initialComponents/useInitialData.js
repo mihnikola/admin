@@ -10,7 +10,7 @@ const useInitialData = () => {
   const { localization } = useLocalization();
 
   const getInitialData = async () => {
-  console.log("xqqx")
+
 
     setIsLoading(true);
     setError(null);
