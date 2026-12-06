@@ -4,6 +4,10 @@ export const ENG_LOCALIZATION = {
     CLIENTS: "Clients",
     APPOINTMENTS: "Appointments",
     SETTINGS: "Settings",
+    TODAY: "Today",
+    CALENDAR: "Calendar",
+    REQUESTS: "Requests",
+    MORE: "More",
   },
   AUTHORIZATION: {
     error: "You are logged in on another device.",

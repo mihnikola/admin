@@ -34,13 +34,13 @@ export default function HomeScreen() {
   const { localization } = useLocalization();
 
   const calendarHandler = () => {
-    router.push("/(tabs)/(01_home)/calendar");
+    router.navigate("/(tabs)/(calendar)");
   };
   // const locationHandler = () => {
   //   router.push("/(tabs)/(01_home)/locations");
   // };
   const requirementsHandler = () => {
-    router.push("/(tabs)/(01_home)/requirements");
+    router.navigate("/(tabs)/(requests)");
   };
 
   const absenceHandler = () => {

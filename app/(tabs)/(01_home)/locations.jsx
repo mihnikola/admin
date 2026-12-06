@@ -20,7 +20,7 @@ const Locations = () => {
     console.log("Locations+++", locationsData);
     const redirectHandler = (location) => {
         updateReservation({ ...reservation, location });
-        const pathName = "/(tabs)/(01_home)/calendar";
+        const pathName = "/(tabs)/(calendar)";
         router.push({
             pathname: pathName,
             params: { backButton: true },

@@ -4,8 +4,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { SharedLoader } from "@/shared-components/SharedLoader";
 import RequirementComponentItem from "./RequirementComponentItem";
 import { useCallback } from "react";
-import { router, useFocusEffect } from "expo-router";
-import SharedBackButton from "@/shared-components/SharedBackButton";
+import { useFocusEffect } from "expo-router";
 import { ColorsBarber } from "@/constants/Colors";
 export default function RequirementComponent() {
   const { isLoading, requirements, fetchRequirements } = useRequirements();
@@ -24,12 +23,6 @@ export default function RequirementComponent() {
   if (requirements.length === 0) {
     return (
       <View style={styles.card}>
-        <View>
-          <SharedBackButton
-            onPress={router.back}
-            styleBtn={{ marginTop: 20 }}
-          />
-        </View>
         <View style={{ marginTop: 100, padding: 50 }}>
           <Text style={styles.capture}>{localization.APPOINTMENTS.error}</Text>
         </View>
@@ -38,7 +31,6 @@ export default function RequirementComponent() {
   }
   return (
     <View style={styles.container}>
-      <SharedBackButton onPress={router.back} styleBtn={{ marginTop: 20 }} />
       <View style={styles.header}>
         <Text style={styles.subTitle}>
           {localization.HOME.listRequirements}

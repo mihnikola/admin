@@ -16,7 +16,7 @@
 //       if (!data?.url) return;
 
 //       router.push({
-//         pathname: "/(reservation_notification)/",
+//         pathname: "/(reservation_notification)",
 //         params: {
 //           itemId: data.url,
 //           notification: 1,
@@ -61,7 +61,7 @@ export default function useNotifications() {
       isNavigating.current = true;
 
       router.push({
-        pathname: "/(reservation_notification)/",
+        pathname: "/(reservation_notification)",
         params: {
           itemId: data.url,
           notification: 1,

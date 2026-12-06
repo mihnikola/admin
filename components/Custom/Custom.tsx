@@ -69,7 +69,7 @@ const CustomButton = ({ flatListRef, flatListIndex, dataLength }: CustomButtonPr
           flatListRef.current?.scrollToIndex({ index: flatListIndex.value + 1 });
         } else {
           AsyncStorage.setItem("initialToken", "true");
-          router.replace("(tabs)");
+          router.replace("/(tabs)/(01_home)");
         }
       }}
     >

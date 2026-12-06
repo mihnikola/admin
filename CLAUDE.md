@@ -66,7 +66,11 @@ User-facing language is Serbian (sr) + English (en) via `contexts/LocalizationCo
 - **2026-12-06** apiService response interceptor always rejects (network/config errors were
   resolved as `undefined` → "Cannot read property 'data' of undefined"). Android dev build works
   after correct Firebase file + `prebuild --clean`; login needed a `.env` (was missing).
-- **Next:** redesign screens, in order: tab navigation → auth (Admin01/02) → Danas, Kalendar,
+- **2026-12-06** Tab navigation (AdminNav): Danas `(01_home)` · Kalendar `(calendar)` · Zahtevi
+  `(requests)` with pending-count badge (from HomeDataContext) · Klijenti `(02_clients)` · Više
+  `(03_settings)`. Folder names of old groups kept on purpose (~30 pathnames use them); tab order
+  comes from `app/(tabs)/_layout.tsx`. Not done: hiding Zahtevi when approval is automatic.
+- **Next:** redesign screens, in order: auth (Admin01/02) → Danas, Kalendar,
   Detalj rezervacije, Zahtevi → Klijenti → Više + settings screens. Waiting for the user's go
   (they were testing login).
 - Known: `assets/images/homeImage.png` (4.2 MB) still used by the old home screen — delete when Danas replaces it.

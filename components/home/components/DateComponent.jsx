@@ -10,7 +10,6 @@ import {
 import { CalendarList } from "react-native-calendars";
 import EventTimelineList from "../../EventTimeLineList";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import SharedBackButton from "@/shared-components/SharedBackButton";
 import { router } from "expo-router";
 import { calendarLocales } from "@/helpers/calendarLocales";
 import { ColorsBarber } from "@/constants/Colors";
@@ -160,9 +159,8 @@ const DateComponent = () => {
             alignItems: "center",
           }}
         >
-          <View>
-            <SharedBackButton onPress={router.back} absolutePosition={false} />
-          </View>
+          {/* tab root: no back button; spacer keeps "add" on the right */}
+          <View />
           {validateDate() && (
             <TouchableOpacity
               onPress={addReservation}

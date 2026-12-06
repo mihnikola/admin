@@ -4,6 +4,10 @@ export const SRB_LOCALIZATION = {
     CLIENTS: "Klijenti",
     APPOINTMENTS: "Rezervacije",
     SETTINGS: "Podešavanje",
+    TODAY: "Danas",
+    CALENDAR: "Kalendar",
+    REQUESTS: "Zahtevi",
+    MORE: "Više",
   },
   AUTHORIZATION: {
     error: "Ulogovani ste na drugom uredjaju",

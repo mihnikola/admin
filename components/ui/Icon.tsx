@@ -61,6 +61,9 @@ const REGISTRY = {
   support: ["Feather", "help-circle"],
   document: ["Feather", "file-text"],
   logout: ["Feather", "log-out"],
+  // admin navigation
+  inbox: ["Feather", "inbox"],
+  menu: ["Feather", "menu"],
 } as const satisfies Record<string, readonly [Family, string]>;
 
 export type IconName = keyof typeof REGISTRY;
