@@ -264,30 +264,35 @@ const AbsentHourManagement = () => {
         buttonText={localization.BUTTONS.ok}
         title={error}
       />
-      <TimePickerModal
-        visible={showFromPicker}
-        value={workHours?.start}
-        startValue={workHours?.start}
-        endValue={workHours?.end}
-        interval={5}
-        setVisible={setShowFromPicker}
-        onCancel={() => setShowFromPicker(false)}
-        onConfirm={getTimeFromHandler}
-        activeTab={activeTab}
-        title={A.from.replace(":", "")}
-      />
-      <TimePickerModal
-        visible={showToPicker}
-        value={workHours?.end}
-        startValue={workHours?.start}
-        endValue={workHours?.end}
-        interval={5}
-        setVisible={setShowToPicker}
-        onCancel={() => setShowToPicker(false)}
-        onConfirm={getTimeToHandler}
-        activeTab={activeTab}
-        title={A.to.replace(":", "")}
-      />
+      {/* only with working hours (the old screen returned early without them) */}
+      {workHours ? (
+        <>
+          <TimePickerModal
+            visible={showFromPicker}
+            value={workHours?.start}
+            startValue={workHours?.start}
+            endValue={workHours?.end}
+            interval={5}
+            setVisible={setShowFromPicker}
+            onCancel={() => setShowFromPicker(false)}
+            onConfirm={getTimeFromHandler}
+            activeTab={activeTab}
+            title={A.from.replace(":", "")}
+          />
+          <TimePickerModal
+            visible={showToPicker}
+            value={workHours?.end}
+            startValue={workHours?.start}
+            endValue={workHours?.end}
+            interval={5}
+            setVisible={setShowToPicker}
+            onCancel={() => setShowToPicker(false)}
+            onConfirm={getTimeToHandler}
+            activeTab={activeTab}
+            title={A.to.replace(":", "")}
+          />
+        </>
+      ) : null}
     </Screen>
   );
 };

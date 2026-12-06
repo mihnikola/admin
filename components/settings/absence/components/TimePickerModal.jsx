@@ -7,6 +7,7 @@ import { fonts, makeStyles } from "@/theme";
 
 const generateTimes = (startValue, endValue, step = 10) => {
   const times = [];
+  if (!startValue || !endValue) return times;
 
   const toMinutes = (time) => {
     const [h, m] = time.split(":").map(Number);
