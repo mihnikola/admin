@@ -12,7 +12,7 @@ import BarberItem from "./BarberItem";
 /** Team list with search; a row opens that member's services. */
 const Barbers = () => {
   const { localization } = useLocalization();
-  const { isLoading, isMessage, message, barbersData, confirmHandler, fetchAllBarbers, assignmentHandler } =
+  const { isLoading, isMessage, message, barbersData, confirmHandler, fetchAllBarbers, assignmentHandler, error } =
     useBarbersService();
 
   const [search, setSearch] = useState("");
@@ -40,7 +40,16 @@ const Barbers = () => {
           renderItem={({ item }) => <BarberItem item={item} assignmentHandler={assignmentHandler} />}
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<EmptyState icon="contacts" title={localization.BARBERS.listBarbers} />}
+          ListEmptyComponent={
+            // real load error / search without matches / nobody yet
+            error ? (
+              <EmptyState icon="close" title={error} />
+            ) : search ? (
+              <EmptyState icon="search" title={localization.BARBERS.noResults} />
+            ) : (
+              <EmptyState icon="contacts" title={localization.BARBERS.empty} />
+            )
+          }
         />
       )}
       <MessageDialog

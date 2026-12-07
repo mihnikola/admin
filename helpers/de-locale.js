@@ -60,6 +60,8 @@ export const DE_LOCALIZATION = {
     title: "Kein Internet",
   },
   BARBERS: {
+    noResults: "Keine Ergebnisse",
+    empty: "Noch keine Mitarbeiter",
     notDelete: "Dieser Mitarbeiter kann nicht gelöscht werden, solange aktive Buchungen bestehen.",
     deleteBarberQuestion:
       "Möchten Sie diesen Mitarbeiter wirklich löschen? Dadurch werden auch alle seine aktiven Termine storniert.",

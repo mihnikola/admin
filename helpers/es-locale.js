@@ -60,6 +60,8 @@ export const ES_LOCALIZATION = {
     title: "Sin Internet",
   },
   BARBERS: {
+    noResults: "Sin resultados",
+    empty: "Todavía no hay empleados",
     notDelete: "Este empleado no se puede eliminar mientras tenga reservas activas.",
     deleteBarberQuestion:
       "¿Seguro que quieres eliminar a este empleado? También se cancelarán todas sus citas activas.",

@@ -60,6 +60,8 @@ export const IT_LOCALIZATION = {
     title: "Nessuna connessione",
   },
   BARBERS: {
+    noResults: "Nessun risultato",
+    empty: "Ancora nessun dipendente",
     notDelete: "Questo collaboratore non può essere eliminato finché ci sono prenotazioni attive.",
     deleteBarberQuestion:
       "Vuoi davvero eliminare questo collaboratore? Verranno annullati anche tutti i suoi appuntamenti attivi.",

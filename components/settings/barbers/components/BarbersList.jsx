@@ -14,7 +14,7 @@ import useBarbers from "../hooks/useBarbers";
 const BarbersList = () => {
   const s = useStyles();
   const { localization } = useLocalization();
-  const { isLoading, isMessage, message, barbersData, confirmHandler, startEditing } = useBarbers();
+  const { isLoading, isMessage, message, barbersData, confirmHandler, startEditing, error } = useBarbers();
   const [search, setSearch] = useState("");
 
   const filterDataBarber = barbersData.filter((barber) => barber.name.toLowerCase().includes(search.toLowerCase()));
@@ -33,7 +33,16 @@ const BarbersList = () => {
           keyExtractor={(item) => String(item._id)}
           contentContainerStyle={s.list}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<EmptyState icon="contacts" title={localization.CLIENTS.error} />}
+          ListEmptyComponent={
+            // real load error / search without matches / nobody yet
+            error ? (
+              <EmptyState icon="close" title={error} />
+            ) : search ? (
+              <EmptyState icon="search" title={localization.BARBERS.noResults} />
+            ) : (
+              <EmptyState icon="contacts" title={localization.BARBERS.empty} />
+            )
+          }
           renderItem={({ item }) => (
             <Card onPress={() => startEditing(item)} style={[s.row, item.deletedAt && s.removed]}>
               <Avatar uri={item.image} name={item.name} size="sm" />

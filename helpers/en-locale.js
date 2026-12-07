@@ -60,6 +60,8 @@ export const ENG_LOCALIZATION = {
     title: "No Internet",
   },
   BARBERS: {
+    noResults: "No results",
+    empty: "No team members yet",
     notDelete: `This barber can’t be deleted while there are active scheduled bookings.`,
     deleteBarberQuestion: `Are you sure you want to delete this barber? This will also cancel all of the barber's active appointments.`,
     question: "Are you sure you want to delete this barber?",

@@ -318,6 +318,8 @@ export const SRB_LOCALIZATION = {
     title: "Nema Internet konekcije",
   },
   BARBERS: {
+    noResults: "Nema rezultata",
+    empty: "Još nema zaposlenih",
     notDelete:
       "Frizer ne može biti obrisan dok postoje aktivni zakazani termini.",
     deleteBarberQuestion:
