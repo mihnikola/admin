@@ -207,12 +207,11 @@ const formatDateBrate = (input, code) => {
 
   return `${day}. ${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${year}.`;
 };
-export const convertDateDetails = (item) => {
+export const convertDateDetails = (item, localization) => {
   const itemValue = item?.split(" ")[1];
   const [day, month, year] = itemValue.split("-").map(Number);
   const date = new Date(year, month - 1, day);
 
-  const { localization } = useLocalization();
   // added languages (de/es/it/ru/el) use lib/languages; sr/en keep their old format
   if (localization.code !== "sr" && localization.code !== "en") {
     return `${weekdayLong(date, localization.code)}, ${fullDateLabel(date, localization.code)}`;
@@ -228,13 +227,7 @@ export const convertDateDetails = (item) => {
 };
 export const convertDate = (item) => {
   const date = new Date(item);
-  // const { localization } = useLocalization();
-  // let weekdays = [];
-  // if (localization.code === "en") {
-  // weekdays = dayNamesEng;
-  // } else {
-  // weekdays = dayNamesRs;
-  // }
+
   const weekdays = dayNamesRs;
   const dayOfWeek = weekdays[date.getDay()];
 
@@ -319,31 +312,31 @@ const toBelgradeISO = (utcDate) => {
   return `${year}-${month}-${day}T${hour}:${minute}:${second}+02:00`;
 };
 
-export const convertReadFullDateTime = (item) => {
-  const date = new Date(item);
-  const { localization } = useLocalization();
-  let weekdays = [];
-  let months = [];
-  if (localization.code === "en") {
-    weekdays = dayNamesEng;
-    months = monthNamesEng;
-  } else {
-    weekdays = dayNamesRs;
-    months = monthNamesRs;
-  }
-  const dayOfWeek = weekdays[date.getDay()];
-  const monthName = months[date.getMonth()];
+// export const convertReadFullDateTime = (item) => {
+//   const date = new Date(item);
+//   const { localization } = useLocalization();
+//   let weekdays = [];
+//   let months = [];
+//   if (localization.code === "en") {
+//     weekdays = dayNamesEng;
+//     months = monthNamesEng;
+//   } else {
+//     weekdays = dayNamesRs;
+//     months = monthNamesRs;
+//   }
+//   const dayOfWeek = weekdays[date.getDay()];
+//   const monthName = months[date.getMonth()];
 
-  const day = date.getDate();
-  const result = toBelgradeISO(item);
-  const time = result.split("T")[1];
-  const [hour, minuts] = time.split(":");
-  if (localization.code === "en") {
-    return `${dayOfWeek} ${day}. ${monthName} at ${hour}:${minuts}`;
-  } else {
-    return `${dayOfWeek} ${day}. ${monthName} u ${hour}:${minuts}`;
-  }
-};
+//   const day = date.getDate();
+//   const result = toBelgradeISO(item);
+//   const time = result.split("T")[1];
+//   const [hour, minuts] = time.split(":");
+//   if (localization.code === "en") {
+//     return `${dayOfWeek} ${day}. ${monthName} at ${hour}:${minuts}`;
+//   } else {
+//     return `${dayOfWeek} ${day}. ${monthName} u ${hour}:${minuts}`;
+//   }
+// };
 
 export const getInitialsName = (mrk) => {
   if (!mrk) {
@@ -362,40 +355,40 @@ export const getInitialsName = (mrk) => {
   }
   return "";
 };
-export const convertReadDateTime = (startTime, endDate) => {
-  const dateValue = new Date();
-  return getTodayOrTommorow(startTime, dateValue, endDate);
-};
+// export const convertReadDateTime = (startTime, endDate) => {
+//   const dateValue = new Date();
+//   return getTodayOrTommorow(startTime, dateValue, endDate);
+// };
 
-const getTodayOrTommorow = (x, y, z) => {
-  const { localization } = useLocalization();
+// const getTodayOrTommorow = (x, y, z) => {
+//   const { localization } = useLocalization();
 
-  const criteriaDate = new Date(x);
-  const currentDate = new Date(y);
-  const endDate = new Date(z);
+//   const criteriaDate = new Date(x);
+//   const currentDate = new Date(y);
+//   const endDate = new Date(z);
 
-  const startOfToday = new Date(currentDate);
-  startOfToday.setHours(0, 0, 0, 0);
+//   const startOfToday = new Date(currentDate);
+//   startOfToday.setHours(0, 0, 0, 0);
 
-  const startOfCriteria = new Date(criteriaDate);
-  startOfCriteria.setHours(0, 0, 0, 0);
+//   const startOfCriteria = new Date(criteriaDate);
+//   startOfCriteria.setHours(0, 0, 0, 0);
 
-  const diffDays = Math.floor(
-    (startOfCriteria - startOfToday) / (1000 * 60 * 60 * 24),
-  );
+//   const diffDays = Math.floor(
+//     (startOfCriteria - startOfToday) / (1000 * 60 * 60 * 24),
+//   );
 
-  if (criteriaDate < currentDate)
-    return `${convertTimeHandler(criteriaDate)}h - ${convertTimeHandler(endDate)}h`;
+//   if (criteriaDate < currentDate)
+//     return `${convertTimeHandler(criteriaDate)}h - ${convertTimeHandler(endDate)}h`;
 
-  if (diffDays === 0) {
-    return `${localization.HOME.today}${convertTimeHandler(criteriaDate)}h`;
-  }
+//   if (diffDays === 0) {
+//     return `${localization.HOME.today}${convertTimeHandler(criteriaDate)}h`;
+//   }
 
-  if (diffDays === 1)
-    return `${localization.HOME.tomorrow} ${convertTimeHandler(criteriaDate)}h`;
+//   if (diffDays === 1)
+//     return `${localization.HOME.tomorrow} ${convertTimeHandler(criteriaDate)}h`;
 
-  if (diffDays > 1) return `${convertReadFullDateTime(x)}h`;
-};
+//   if (diffDays > 1) return `${convertReadFullDateTime(x)}h`;
+// };
 
 export function convertToMonthName(dateString) {
   // Convert the string to a Date object

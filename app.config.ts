@@ -1,6 +1,6 @@
 import { ExpoConfig, ConfigContext } from "@expo/config";
 
-const APP_VERSION = '1.1.9';
+const APP_VERSION = '1.2.0';
 
 /**
  * Brand (look) of this build: `EXPO_PUBLIC_BRAND=atelier npx expo start` / EAS env. Default gentleman.

@@ -162,7 +162,7 @@ function ResevationNotificationScreen() {
           <ScrollView contentContainerStyle={s.content}>
             <View style={s.whenRow}>
               <View style={s.fill}>
-                <Text style={s.whenDate}>{convertDateDetails(data.eventDate)}</Text>
+                <Text style={s.whenDate}>{convertDateDetails(data.eventDate,localization)}</Text>
                 <Text style={s.whenTime}>
                   {data.startDateTime} – {data.finishedTime}
                 </Text>
