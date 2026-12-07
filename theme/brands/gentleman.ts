@@ -95,7 +95,8 @@ export const gentleman: Brand = {
     buttonTracking: 0.06,
   },
   details: {
-    logo: { kind: "image", source: require("../../assets/images/homeSplash.png"), aspectRatio: 756 / 698 },
+    // the admin app logo (also the app icon); homeSplash.png was the client app mark
+    logo: { kind: "image", source: require("../../assets/images/admin.png"), aspectRatio: 1, tint: false },
     bookIcon: "scissors",
     staffWord: "barbers",
   },

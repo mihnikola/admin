@@ -80,11 +80,12 @@ export type Typography = {
 };
 
 /**
- * Brand mark: a single-colour image (tinted with ink), or a typographic wordmark while the brand
- * has no logo yet (design: Fraunces 500, second word italic).
+ * Brand mark: an image, or a typographic wordmark while the brand has no logo yet
+ * (design: Fraunces 500, second word italic). Images are single-colour artwork tinted with ink,
+ * unless `tint: false` (full artwork with its own background, shown as an app-icon tile).
  */
 export type BrandLogo =
-  | { kind: "image"; source: number; aspectRatio: number }
+  | { kind: "image"; source: number; aspectRatio: number; tint?: boolean }
   | { kind: "wordmark"; words: [string, string] };
 
 /** Wording / icon details that differ per brand. */

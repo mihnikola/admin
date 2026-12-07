@@ -30,7 +30,7 @@ const SplashScreen = () => {
 
   return (
     <View style={{ backgroundColor: colors.bg, flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <BrandLogo height={64} />
+      <BrandLogo height={160} />
     </View>
   );
 };

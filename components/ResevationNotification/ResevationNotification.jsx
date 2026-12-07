@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { InlineNotice, SubHeader } from "@/components/admin";
@@ -21,7 +21,7 @@ import { useAppointment } from "@/contexts/AppointmentContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { convertDateDetails, convertNowDateTimestamp } from "@/helpers";
 import { formatDuration, formatPrice } from "@/lib/format";
-import { displayText, fonts, makeStyles } from "@/theme";
+import { displayText, fonts, makeStyles, radii } from "@/theme";
 import { apiName } from "@/lib/languages";
 
 /** Detalj rezervacije (Admin06/07). Actions and their conditions are unchanged. */
@@ -179,7 +179,9 @@ function ResevationNotificationScreen() {
 
             <Card>
               {services.map((svc, i) => (
-                <View key={svc?._id ?? i} style={s.sumRow}>
+                <View key={svc?._id ?? i} style={[s.sumRow, s.svcRow]}>
+                  {/* service photo (same thumb as the Usluge list); empty tile when it has none */}
+                  {svc?.image ? <Image source={{ uri: svc.image }} style={s.svcThumb} /> : <View style={s.svcThumb} />}
                   <Text style={s.sumLabel}>{name(svc)}</Text>
                   <Text style={s.sumValue}>{formatPrice(svc?.price ?? 0)}</Text>
                 </View>
@@ -301,6 +303,8 @@ const useStyles = makeStyles((colors) => ({
   personName: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
   sumRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4 },
   sumMuted: { marginTop: 4 },
+  svcRow: { alignItems: "center" },
+  svcThumb: { width: 44, height: 44, borderRadius: radii.md, backgroundColor: colors.surfaceSunken },
   sumTotal: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 8, paddingTop: 10 },
   sumLabel: { flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink },
   sumValue: { fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink },

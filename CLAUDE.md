@@ -102,5 +102,8 @@ changeLanguage), and API names `{nameLocal,nameEn}` go through `apiName()` (sr ‚
   Kalendar: FAB replaced by "+ Nova rezervacija" in the page head (disabled on past days/Sundays).
   Ograniƒçenja: notice with the saved values above the fields. Reservation detail: rejected info
   text + approve/reject buttons as actions (not past tense), all languages.
+- **2026-12-07** Review fixes: Gentleman logo is `assets/images/admin.png` (the admin app icon,
+  untinted tile; `homeSplash.png` was the client app mark, deleted). Overlay Loader has a dense
+  backdrop (bg at 92%), dialogs keep `scrim`. Reservation detail shows each service photo.
 
 Keep this log updated after each commit.

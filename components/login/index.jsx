@@ -31,7 +31,7 @@ export default function LoginScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <BrandLogo height={56} />
+        <BrandLogo height={112} />
         <AppText variant="displayLg" style={styles.title}>
           {localization.LOGIN.title}
         </AppText>

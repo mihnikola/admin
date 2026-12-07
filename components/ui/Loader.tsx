@@ -1,4 +1,4 @@
-import { ActivityIndicator, Modal, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Modal, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { makeStyles, radii, useTheme } from "@/theme";
 
@@ -21,6 +21,8 @@ export function Loader(props: LoaderProps) {
     return (
       <Modal animationType="fade" transparent visible={props.visible ?? true} onRequestClose={props.onRequestClose}>
         <View style={styles.overlay}>
+          {/* dense backdrop (page colour, 92%): the screen behind barely shows while it works */}
+          <View style={[StyleSheet.absoluteFill, styles.overlayBackdrop]} />
           <View style={styles.overlayPanel}>
             <ActivityIndicator size={32} color={colors.ink} />
           </View>
@@ -51,7 +53,8 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     backgroundColor: colors.bg,
   },
-  overlay: { flex: 1, backgroundColor: colors.scrim, alignItems: "center", justifyContent: "center" },
+  overlay: { flex: 1, alignItems: "center", justifyContent: "center" },
+  overlayBackdrop: { backgroundColor: colors.bg, opacity: 0.92 },
   overlayPanel: {
     width: 88,
     height: 88,

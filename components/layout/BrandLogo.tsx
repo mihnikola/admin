@@ -15,7 +15,11 @@ export default function BrandLogo({ height }: { height: number }) {
     return (
       <Image
         source={logo.source}
-        style={{ height, width: height * logo.aspectRatio, resizeMode: "contain", tintColor: colors.ink }}
+        style={
+          logo.tint === false
+            ? { height, width: height * logo.aspectRatio, resizeMode: "contain", borderRadius: Math.round(height * 0.22) }
+            : { height, width: height * logo.aspectRatio, resizeMode: "contain", tintColor: colors.ink }
+        }
       />
     );
   }
