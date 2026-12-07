@@ -3,11 +3,11 @@
  * next-client card, date tile, stat-free header bar for sub screens.
  * Pure presentation; screens pass data and handlers.
  */
-import type { ReactNode } from "react";
-import { Modal, ScrollView, type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { Animated, Dimensions, Easing, Modal, ScrollView, type StyleProp, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Backdrop } from "@/components/ui/Backdrop";
+import { BACKDROP_FADE_MS, Backdrop } from "@/components/ui/Backdrop";
 import { BackButton } from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -417,16 +417,31 @@ export function BottomSheet({
 }) {
   const s = useSheetStyles();
   const insets = useSafeAreaInsets();
+  // The Modal itself is not animated: the blurred backdrop fades while only the panel slides
+  // (with animationType="slide" the blur slid up together with the panel).
+  const [mounted, setMounted] = useState(visible);
+  if (visible && !mounted) setMounted(true); // open: mount right away (render-time update)
+  const [offset] = useState(() => new Animated.Value(Dimensions.get("window").height));
+  useEffect(() => {
+    Animated.timing(offset, {
+      toValue: visible ? 0 : Dimensions.get("window").height,
+      duration: visible ? 280 : BACKDROP_FADE_MS,
+      easing: visible ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished && !visible) setMounted(false);
+    });
+  }, [visible, offset]);
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <View style={s.overlay}>
-        <Backdrop />
+        <Backdrop visible={visible} />
         <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel="Close" />
-        <View style={[s.panel, { paddingBottom: 16 + insets.bottom }]}>
+        <Animated.View style={[s.panel, { paddingBottom: 16 + insets.bottom, transform: [{ translateY: offset }] }]}>
           <View style={s.grabber} />
           {title ? <Text style={s.title}>{title}</Text> : null}
           {children}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
