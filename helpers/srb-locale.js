@@ -169,6 +169,11 @@ export const SRB_LOCALIZATION = {
     questionRegular: "Da li ste sigurni da želite da obrišete ovu kategoriju?"
   },
   SERVICES: {
+    count: (n) => {
+      const n10 = n % 10, n100 = n % 100;
+      const form = n10 === 1 && n100 !== 11 ? 0 : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 1 : 2;
+      return `${n} ${["usluga","usluge","usluga"][form]}`;
+    },
     continue: "Nastavi",
     plus: "Dodatno",
     totalDuration: "Ukupno trajanje",

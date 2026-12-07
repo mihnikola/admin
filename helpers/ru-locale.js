@@ -217,6 +217,11 @@ export const RU_LOCALIZATION = {
     questionRegular: "Вы уверены, что хотите удалить эту категорию?",
   },
   SERVICES: {
+    count: (n) => {
+      const n10 = n % 10, n100 = n % 100;
+      const form = n10 === 1 && n100 !== 11 ? 0 : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 1 : 2;
+      return `${n} ${["услуга","услуги","услуг"][form]}`;
+    },
     continue: "Продолжить",
     plus: "Дополнительно",
     totalDuration: "Общая длительность",

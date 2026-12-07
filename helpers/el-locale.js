@@ -214,6 +214,7 @@ export const EL_LOCALIZATION = {
     questionRegular: "Θέλετε σίγουρα να διαγράψετε αυτή την κατηγορία;",
   },
   SERVICES: {
+    count: (n) => `${n} ${n === 1 ? "υπηρεσία" : "υπηρεσίες"}`,
     continue: "Συνέχεια",
     plus: "Επιπλέον",
     totalDuration: "Συνολική διάρκεια",

@@ -1,13 +1,13 @@
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Platform, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { InfoRow, InlineNotice, SubHeader } from "@/components/admin";
+import { DateSheet, InfoRow, InlineNotice, SubHeader } from "@/components/admin";
 import { Button, ConfirmDialog, Icon, ListGroup, MessageDialog, Screen } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { makeStyles, useTheme } from "@/theme";
+import { fullDateLabel, weekdayLong } from "@/lib/dates";
+import { makeStyles } from "@/theme";
 import useBarbers from "../hooks/useBarbers";
 
 /** Ukloni zaposlenog (Admin25): last working day + remove. Same checks as before. */
@@ -55,8 +55,8 @@ function BarberDelete() {
     const result = await checkReservationIfExists(putData);
     setResponseDataFromServer(result);
   };
-  const onChangeTo = (event, selectedDate) => {
-    setShowToPicker(Platform.OS === "ios");
+  const onChangeTo = (selectedDate) => {
+    setShowToPicker(false);
     if (selectedDate) {
       setToTime(selectedDate);
     }
@@ -68,13 +68,8 @@ function BarberDelete() {
   const cancelHandler = () => {
     setResponseDataFromServer(0);
   };
-  const { colors, scheme } = useTheme();
-  const dateLabel = toTime.toLocaleDateString("en-GB", {
-    timeZone: "Europe/Belgrade",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+  // in words, as in the design: "četvrtak, 31. decembar 2026."
+  const dateLabel = `${weekdayLong(toTime, localization.code)}, ${fullDateLabel(toTime, localization.code)}`;
 
   return (
     <Screen>
@@ -86,21 +81,17 @@ function BarberDelete() {
         <ListGroup>
           <InfoRow icon="calendar" label={localization.SETTINGS.dateLabel} value={dateLabel} onPress={() => setShowToPicker(true)} />
         </ListGroup>
-        {showToPicker && (
-          <DateTimePicker
-            value={toTime}
-            mode="date"
-            display="spinner"
-            timeZoneName="Europe/Belgrade"
-            onChange={onChangeTo}
-            textColor={colors.ink}
-            themeVariant={scheme}
-          />
-        )}
       </ScrollView>
       <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
         <Button variant="danger" onPress={removeBarberHandler} loading={isLoading === "remove"} title={localization.BARBERS.removeBtn} />
       </View>
+      <DateSheet
+        visible={showToPicker}
+        onClose={() => setShowToPicker(false)}
+        value={toTime}
+        title={localization.SETTINGS.dateLabel}
+        onConfirm={onChangeTo}
+      />
       <ConfirmDialog
         isOpen={responseDataFromServer !== 0}
         onClose={cancelHandler}

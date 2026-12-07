@@ -112,7 +112,10 @@ const Services = () => {
 
   return (
     <Screen mode="keyboard">
-      <SubHeader title={itemData.name || localization.SERVICES.listServices} />
+      <SubHeader
+        title={itemData.name || localization.SERVICES.listServices}
+        sub={servicesByBarbers?.length > 0 ? localization.SERVICES.count(servicesByBarbers.length) : null}
+      />
       <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <SearchInputComponent search={search} setSearch={setSearch} />
       </View>

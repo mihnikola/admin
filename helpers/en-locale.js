@@ -216,6 +216,7 @@ export const ENG_LOCALIZATION = {
 
   },
   SERVICES: {
+    count: (n) => `${n} ${n === 1 ? "service" : "services"}`,
     continue: "Continue",
     plus: "Additional",
     totalDuration: "Total duration",

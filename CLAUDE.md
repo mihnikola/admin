@@ -112,5 +112,9 @@ changeLanguage), and API names `{nameLocal,nameEn}` go through `apiName()` (sr â
 - **2026-12-07** Backdrop blur smooth on Android (`blurReductionFactor` 1; the default 4 gave a grainy
   ~7px blur) and fades in/out (220 ms). BottomSheet Modal is not animated itself: backdrop fades,
   only the panel slides (in and out).
+- **2026-12-07** `DateSheet` (components/admin): the design MonthCalendar in a BottomSheet, pure JS (same on
+  iOS/Android); replaces the system date pickers in Ukloni zaposlenog and Odsustva
+  (`@react-native-community/datetimepicker` + DatePickerModal removed). Ukloni zaposlenog shows the date in
+  words. SubHeader got `sub`; Usluge zaposlenog shows "N usluga" (SERVICES.count, all languages).
 
 Keep this log updated after each commit.

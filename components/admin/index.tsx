@@ -15,6 +15,8 @@ import { Radio } from "@/components/ui/Radio";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Pressable } from "@/components/ui/Pressable";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { language } from "@/lib/languages";
 import { buttonText, cardShadow, displayText, fonts, makeStyles, radii, typeScale, useTheme } from "@/theme";
 
 /** `ds-pagehead`: muted sub line + big display title, optional right slot (avatar, button). */
@@ -34,10 +36,13 @@ export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactN
 /** Header of a pushed sub screen: back button + title (+ optional right action). */
 export function SubHeader({
   title,
+  sub,
   onBack,
   right,
 }: {
   title?: ReactNode;
+  /** `ds-appbar__sub`: small muted line under the title. */
+  sub?: ReactNode;
   onBack?: () => void;
   right?: ReactNode;
 }) {
@@ -45,9 +50,16 @@ export function SubHeader({
   return (
     <View style={s.subHeader}>
       <BackButton onPress={onBack} />
-      <Text style={s.subTitle} numberOfLines={1}>
-        {title}
-      </Text>
+      <View style={s.subBody}>
+        <Text style={s.subTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        {sub != null && sub !== "" ? (
+          <Text style={s.subSub} numberOfLines={1}>
+            {sub}
+          </Text>
+        ) : null}
+      </View>
       <View style={s.subRight}>{right}</View>
     </View>
   );
@@ -165,7 +177,9 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: 6,
     minHeight: 52,
   },
-  subTitle: { flex: 1, ...typeScale.title, fontSize: 18, color: colors.ink },
+  subBody: { flex: 1, minWidth: 0 },
+  subTitle: { ...typeScale.title, fontSize: 18, color: colors.ink },
+  subSub: { ...typeScale.caption, color: colors.inkMuted, marginTop: 1 },
   subRight: { minWidth: 40, alignItems: "flex-end" },
   sec: {
     flexDirection: "row",
@@ -500,3 +514,119 @@ export function ChoiceSheet<T extends { _id: string }>({
     </BottomSheet>
   );
 }
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/**
+ * Date picker in a bottom sheet, drawn as the design's `MonthCalendar` (Monday first, today with a
+ * thin ring, selected day on `primary`). Pure JS, so it looks the same on iOS and Android
+ * (replaces the system date dialogs). Days before `minDate` cannot be picked.
+ */
+export function DateSheet({
+  visible,
+  onClose,
+  value,
+  onConfirm,
+  minDate,
+  title,
+  okText,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  value?: Date | null;
+  onConfirm: (date: Date) => void;
+  minDate?: Date;
+  title?: ReactNode;
+  okText?: ReactNode;
+}) {
+  const s = useCalStyles();
+  const { localization } = useLocalization();
+  const lang = language(localization.code);
+  const initial = () => startOfDay(value ?? new Date());
+  const [selected, setSelected] = useState(initial);
+  const [month, setMonth] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
+  // each opening starts from the current value (render-time reset, no effect)
+  const [shownFor, setShownFor] = useState(visible);
+  if (visible !== shownFor) {
+    setShownFor(visible);
+    if (visible) {
+      const d = initial();
+      setSelected(d);
+      setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+    }
+  }
+
+  const min = minDate ? startOfDay(minDate) : null;
+  const today = startOfDay(new Date());
+  const y = month.getFullYear();
+  const m = month.getMonth();
+  const lead = (month.getDay() + 6) % 7; // Monday first
+  const days = new Date(y, m + 1, 0).getDate();
+  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  const dows = [...lang.weekdaysShort.slice(1), lang.weekdaysShort[0]];
+  const monthName = lang.months[m];
+  const canPrev = !min || month > new Date(min.getFullYear(), min.getMonth(), 1);
+
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={title}>
+      <View style={s.head}>
+        <Text style={s.month}>{`${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${y}`}</Text>
+        <View style={s.nav}>
+          <Pressable
+            style={[s.navBtn, !canPrev && s.dim]}
+            disabled={!canPrev}
+            onPress={() => setMonth(new Date(y, m - 1, 1))}
+            accessibilityLabel="‹"
+          >
+            <Icon name="back" size="sm" color="ink" />
+          </Pressable>
+          <Pressable style={s.navBtn} onPress={() => setMonth(new Date(y, m + 1, 1))} accessibilityLabel="›">
+            <Icon name="chevronRight" size="sm" color="ink" />
+          </Pressable>
+        </View>
+      </View>
+      <View style={s.grid}>
+        {dows.map((w) => (
+          <View key={w} style={s.cell}>
+            <Text style={s.dow}>{w}</Text>
+          </View>
+        ))}
+        {cells.map((d, i) => {
+          if (d == null) return <View key={`e${i}`} style={s.cell} />;
+          const date = new Date(y, m, d);
+          const disabled = !!min && date < min;
+          const isSel = sameDay(date, selected);
+          const isToday = sameDay(date, today);
+          return (
+            <Pressable key={d} style={s.cell} disabled={disabled} onPress={() => setSelected(date)}>
+              <View style={[s.day, isToday && s.today, isSel && s.sel]}>
+                <Text style={[s.dayText, disabled && s.past, isSel && s.selText]}>{d}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Button title={okText ?? localization.BUTTONS.ok} onPress={() => onConfirm(selected)} />
+    </BottomSheet>
+  );
+}
+
+const useCalStyles = makeStyles((colors) => ({
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  month: { fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink },
+  nav: { flexDirection: "row", gap: 4 },
+  navBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center", borderRadius: radii.sm },
+  dim: { opacity: 0.3 },
+  grid: { flexDirection: "row", flexWrap: "wrap" },
+  cell: { width: `${100 / 7}%`, height: 42, alignItems: "center", justifyContent: "center" },
+  dow: { ...typeScale.caption, color: colors.inkMuted },
+  day: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  today: { borderWidth: 1, borderColor: colors.lineStrong },
+  sel: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dayText: { fontFamily: fonts.sansMedium, fontSize: 15, color: colors.ink },
+  past: { color: colors.inkFaint, opacity: 0.5 },
+  selText: { color: colors.onPrimary },
+}));

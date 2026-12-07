@@ -214,6 +214,7 @@ export const ES_LOCALIZATION = {
     questionRegular: "¿Seguro que quieres eliminar esta categoría?",
   },
   SERVICES: {
+    count: (n) => `${n} ${n === 1 ? "servicio" : "servicios"}`,
     continue: "Continuar",
     plus: "Adicional",
     totalDuration: "Duración total",
