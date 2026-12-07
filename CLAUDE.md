@@ -119,5 +119,7 @@ changeLanguage), and API names `{nameLocal,nameEn}` go through `apiName()` (sr ‚
 - **2026-12-07** Staff lists (Tim, staff list for service assignment): empty state is the load error only on a
   real error, "Nema rezultata" for a search without matches, "Jo≈° nema zaposlenih" otherwise
   (BARBERS.noResults/empty, all languages).
+- **2026-12-07** InfoRow without value and placeholder renders as an action row (label as main text,
+  centred), e.g. profile "Dodaj usluge" / "Promeni lozinku".
 
 Keep this log updated after each commit.

@@ -363,12 +363,21 @@ export function InfoRow({
 }) {
   const s = useStatStyles();
   const empty = value == null || value === "";
+  // nothing to show under the label (e.g. "Dodaj usluge", "Promeni lozinku"): an action row,
+  // the label alone as the main text, vertically centred, instead of a label with an empty line
+  const action = empty && (placeholder == null || placeholder === "");
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={s.fr}>
       <Icon name={icon} size="sm" color="inkMuted" />
       <View style={s.frBody}>
-        <Text style={s.frLabel}>{label}</Text>
-        <Text style={[s.frValue, empty && s.frPh]}>{empty ? placeholder : value}</Text>
+        {action ? (
+          <Text style={[s.frValue, s.frAction]}>{label}</Text>
+        ) : (
+          <>
+            <Text style={s.frLabel}>{label}</Text>
+            <Text style={[s.frValue, empty && s.frPh]}>{empty ? placeholder : value}</Text>
+          </>
+        )}
       </View>
       {onPress ? <Icon name="chevronRight" size="sm" color="inkMuted" /> : null}
     </Pressable>
@@ -393,6 +402,7 @@ const useStatStyles = makeStyles((colors) => ({
   frLabel: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted },
   frValue: { fontFamily: fonts.sans, fontSize: 16, color: colors.ink, marginTop: 2 },
   frPh: { color: colors.inkFaint },
+  frAction: { marginTop: 0 },
 }));
 
 /** Ghost of NextClientCard while Danas loads: same primary card, translucent blocks. */
