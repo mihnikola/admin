@@ -206,7 +206,8 @@ export default function BarbersAdd() {
 
   return (
     <Screen mode="keyboard">
-      <SubHeader title={editingId ? name || localization.BARBERS.saveChanges : localization.BARBERS.submitAdd} />
+      {/* saved name, not the field being typed: the title changes only after saving */}
+      <SubHeader title={editingId ? barberData?.name || localization.BARBERS.saveChanges : localization.BARBERS.submitAdd} />
       {isLoading === "getBarber" ? (
         <View style={s.skel}>
           <Skeleton width={120} height={120} radius={16} style={{ alignSelf: "center" }} />

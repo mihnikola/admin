@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Modal, ScrollView, type StyleProp, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Backdrop } from "@/components/ui/Backdrop";
 import { BackButton } from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -158,13 +159,14 @@ const useStyles = makeStyles((colors) => ({
   subHeader: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 8,
+    gap: 12,
+    // 16px like the content below, so the bordered back button lines up with it
+    paddingHorizontal: 16,
     paddingVertical: 6,
     minHeight: 52,
   },
   subTitle: { flex: 1, ...typeScale.title, fontSize: 18, color: colors.ink },
-  subRight: { minWidth: 44, alignItems: "flex-end", paddingRight: 8 },
+  subRight: { minWidth: 40, alignItems: "flex-end" },
   sec: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -418,6 +420,7 @@ export function BottomSheet({
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <View style={s.overlay}>
+        <Backdrop />
         <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel="Close" />
         <View style={[s.panel, { paddingBottom: 16 + insets.bottom }]}>
           <View style={s.grabber} />
@@ -430,7 +433,7 @@ export function BottomSheet({
 }
 
 const useSheetStyles = makeStyles((colors) => ({
-  overlay: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.scrim },
+  overlay: { flex: 1, justifyContent: "flex-end" },
   backdrop: { flex: 1 },
   panel: {
     backgroundColor: colors.surface,

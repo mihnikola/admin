@@ -66,7 +66,8 @@ export const TextField = forwardRef<TextInputRef, TextFieldProps>(function TextF
       placeholderTextColor={colors.inkFaint}
       {...inputProps}
       ref={ref}
-      style={[d.input, s.input, focused && [d.inputFocused, s.inputFocused]]}
+      // with an icon on the left the text starts 10px after it (no prefix: the phone keeps its gap)
+      style={[d.input, left != null && !prefix && !unstyled && iconInput, s.input, focused && [d.inputFocused, s.inputFocused]]}
       onFocus={(e) => {
         setFocused(true);
         onFocus?.(e);
@@ -82,7 +83,8 @@ export const TextField = forwardRef<TextInputRef, TextFieldProps>(function TextF
     <>
       {label != null && <Text style={[d.label, s.label]}>{label}</Text>}
       <View style={[d.container, s.container, focused && [d.containerFocused, s.containerFocused]]}>
-        {left}
+        {/* left slot (icon, flag) gets the same 16px inset as the text */}
+        {left != null ? <View style={!unstyled && leftSlot}>{left}</View> : null}
         {prefix ? (
           <View style={[rowCenter, !unstyled && fill]}>
             {prefix}
@@ -192,6 +194,8 @@ const EMPTY: Record<keyof FieldStyles, undefined> = {
 const rowCenter: ViewStyle = { flexDirection: "row", alignItems: "center" };
 const fill: ViewStyle = { flex: 1 };
 const toggleStyle: ViewStyle = { paddingHorizontal: 14, paddingVertical: 12 };
+const leftSlot: ViewStyle = { marginLeft: 16 };
+const iconInput: TextStyle = { paddingLeft: 10 };
 
 /** Default field look (design system `ds-input`). */
 const useDefaults = makeStyles((colors) => ({
@@ -221,7 +225,7 @@ const useDefaults = makeStyles((colors) => ({
 }));
 
 const usePhone = makeStyles((colors) => ({
-  flag: { width: 24, height: 18, marginRight: 8, marginLeft: 16, borderRadius: 2 },
+  flag: { width: 24, height: 18, marginRight: 8, borderRadius: 2 },
   prefix: { color: colors.ink, fontFamily: fonts.sans, fontSize: 16 },
 }));
 

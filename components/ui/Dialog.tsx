@@ -3,6 +3,7 @@ import { Modal, type StyleProp, Text, type TextStyle, View, type ViewStyle } fro
 
 import { makeStyles, radii, sheetShadow, typeScale } from "@/theme";
 
+import { Backdrop } from "./Backdrop";
 import { Button } from "./Button";
 
 type DialogProps = {
@@ -26,6 +27,7 @@ export function Dialog({ visible, onRequestClose, icon, title, text, children, p
   return (
     <Modal animationType="fade" transparent visible={visible} onRequestClose={onRequestClose}>
       <View style={s.overlay}>
+        <Backdrop />
         <View style={[s.panel, panelStyle]}>
           {icon != null && <View style={s.iconTile}>{icon}</View>}
           {title != null && <Text style={[s.title, icon != null && s.center, titleStyle]}>{title}</Text>}
@@ -64,7 +66,6 @@ export function DialogAction({ title, onPress, tone = "primary", disabled, loadi
 const useDialogStyles = makeStyles((colors) => ({
   overlay: {
     flex: 1,
-    backgroundColor: colors.scrim,
     justifyContent: "center",
     padding: 16,
   },

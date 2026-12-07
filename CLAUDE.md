@@ -105,5 +105,9 @@ changeLanguage), and API names `{nameLocal,nameEn}` go through `apiName()` (sr â
 - **2026-12-07** Review fixes: Gentleman logo is `assets/images/admin.png` (the admin app icon,
   untinted tile; `homeSplash.png` was the client app mark, deleted). Overlay Loader has a dense
   backdrop (bg at 92%), dialogs keep `scrim`. Reservation detail shows each service photo.
+- **2026-12-07** TextField left icon inset (16px + 10px gap; login/reset email). SubHeader 16px side
+  padding (back aligned with content). Modals/sheets: `Backdrop` = expo-blur intensity 30 + scrim at 50%
+  (`BlurRoot` in `app/_layout` is the Android blur target; native package, needs a new dev build).
+  Profile (BarbersAdd) title shows the saved name, not the field being typed.
 
 Keep this log updated after each commit.

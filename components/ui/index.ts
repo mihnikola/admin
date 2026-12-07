@@ -2,6 +2,7 @@
 export { AppText, textStyles, type AppTextProps, type TextVariant } from "./AppText";
 export { Avatar, type AvatarSize } from "./Avatar";
 export { BackButton } from "./BackButton";
+export { Backdrop, BlurRoot } from "./Backdrop";
 export { Button, type ButtonProps, type ButtonVariant } from "./Button";
 export { Card, cardStyles, ListItem, MetaRow } from "./Card";
 export { ConfirmDialog } from "./ConfirmDialog";

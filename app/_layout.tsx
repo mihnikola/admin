@@ -5,6 +5,7 @@ import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import { useMemo } from "react";
 
+import { BlurRoot } from "@/components/ui";
 import { fontAssets, ThemeProvider, useTheme } from "@/theme";
 
 /** Theme first: everything below (incl. the root stack) reads colors from it. */
@@ -41,6 +42,7 @@ function RootStack() {
   }
   return (
     <NavigationThemeProvider value={navigationTheme}>
+      <BlurRoot>
       <AppInitialized>
         <NoInternetModal visible={!isConnected} />
 
@@ -59,6 +61,7 @@ function RootStack() {
           <Stack.Screen name="(z_auth)" options={{ title: "", headerShown: false }} />
         </Stack>
       </AppInitialized>
+      </BlurRoot>
     </NavigationThemeProvider>
   );
 }
