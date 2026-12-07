@@ -1,67 +1,34 @@
-import { ColorsBarber } from "@/constants/Colors";
-import { StyleSheet, Text, View } from "react-native";
-import AbsenceDateFormatComponent from "./AbsenceDateFormatComponent";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { Text, View } from "react-native";
 
+import { DateTile } from "@/components/admin";
+import { Card, Icon } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { convertTimeHandler } from "@/helpers";
+import { monthShort } from "@/lib/dates";
+import { fonts, makeStyles } from "@/theme";
+
+/** Absence row (Admin13): from tile → to tile, description. */
 const AbsenceComponentItem = ({ item }) => {
+  const s = useStyles();
+  const { localization } = useLocalization();
+  const tile = (d) => (
+    <DateTile month={monthShort(d, localization.code)} day={new Date(d).getDate()} time={convertTimeHandler(d)} />
+  );
   return (
-    <TouchableOpacity key={item._id} style={styles.eventItem}>
-      <View style={styles.timeBlock}>
-        <AbsenceDateFormatComponent date={item.startDate} />
-      </View>
-      <View style={styles.detailsBlock}>
-        <Text style={styles.eventTitle}>{item.description}</Text>
-      </View>
-      <View style={styles.timeBlock}>
-        <AbsenceDateFormatComponent date={item.endDate} />
-      </View>
-    </TouchableOpacity>
+    <Card style={s.row}>
+      {tile(item.startDate)}
+      <Icon name="arrowRight" size="xs" color="inkMuted" />
+      {tile(item.endDate)}
+      <Text style={s.desc} numberOfLines={3}>
+        {item.description || "—"}
+      </Text>
+    </Card>
   );
 };
 
-const styles = StyleSheet.create({
-  status: {
-    alignSelf: "baseline",
-  },
-  eventItem: {
-    flexDirection: "row",
-    backgroundColor: ColorsBarber.dark.item,
-    borderRadius: 10,
-    gap: 20,
-    padding: 20,
-    shadowColor: "#262626ff",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-    alignItems: "center",
-    justifyContent: "space-around",
-  },
-  timeBlock: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  detailsBlock: {
-    flex: 1, // Take remaining space
-  },
-  eventTitle: {
-    fontSize: 16,
-    fontFamily: "OldStandard-Regular",
-    color: ColorsBarber.dark.textColor,
-    padding: 10,
-  },
-  eventUser: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: "#edededff",
-  },
-  eventStatus: {
-    fontSize: 12,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    color: ColorsBarber.dark.textColor,
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  desc: { flex: 1, fontFamily: fonts.sans, fontSize: 14, color: colors.inkMuted, marginLeft: 4 },
+}));
 
 export default AbsenceComponentItem;

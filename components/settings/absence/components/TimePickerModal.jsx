@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Modal, StyleSheet } from "react-native";
+import { useEffect, useRef, useState } from "react";
 import WheelPicker from "@quidone/react-native-wheel-picker";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { BottomSheet } from "@/components/admin";
+import { Button } from "@/components/ui";
+import { fonts, makeStyles } from "@/theme";
 
 const generateTimes = (startValue, endValue, step = 10) => {
   const times = [];
+  if (!startValue || !endValue) return times;
 
   const toMinutes = (time) => {
     const [h, m] = time.split(":").map(Number);
@@ -53,6 +54,7 @@ const TimePickerModal = ({
   const selectedTimeRef = useRef(value); // Dodato da pamti u hodu
 
   const [selectedTime, setSelectedTime] = useState(value);
+  const s = useStyles();
   const { localization } = useLocalization();
   const times = generateTimes(startValue, endValue, interval);
   // useEffect(() => {
@@ -73,143 +75,24 @@ const TimePickerModal = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-    >
-      <View style={styles.overlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>{title}</Text>
-
-          <WheelPicker
-            data={times}
-            value={selectedTime}
-            onValueChanged={({ item }) => {
-              setSelectedTime(item.value);
-              selectedTimeRef.current = item.value; // Ažuriramo odmah i ref
-            }}
-            itemTextStyle={styles.itemText}
-            selectedItemTextStyle={styles.selectedItemText}
-          />
-          <View style={styles.header}>
-            <TouchableOpacity onPress={onDone} style={styles.actionButtonNo}>
-              <Text style={styles.actionButtonTextYes}>
-                {localization.PLACES.confirmButton}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={onCancel} style={styles.actionButton}>
-              <Text style={styles.actionButtonText}>
-                {localization.PLACES.cancel}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onCancel} title={title}>
+      <WheelPicker
+        data={times}
+        value={selectedTime}
+        onValueChanged={({ item }) => {
+          setSelectedTime(item.value);
+          selectedTimeRef.current = item.value;
+        }}
+        itemTextStyle={s.itemText}
+      />
+      <Button title={localization.PLACES.confirmButton} onPress={onDone} />
+      <Button variant="ghost" title={localization.PLACES.cancel} onPress={onCancel} />
+    </BottomSheet>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
+  itemText: { fontFamily: fonts.sansSemiBold, fontSize: 22, color: colors.ink, fontVariant: ["tabular-nums"] },
+}));
 
-  actionButtonTextYes: {
-    color: ColorsBarber.dark.item, // Corresponds to text-white
-    fontSize: 20,
-    textAlign: "center",
-    fontFamily: "OldStandard-Bold",
-  },
-  actionButtonText: {
-    color: ColorsBarber.dark.inActiveTextColor, // Corresponds to text-white
-    fontSize: 20,
-    textAlign: "center",
-    fontFamily: "OldStandard-Bold",
-  },
-  modalTitle: {
-    color: ColorsBarber.dark.textColor, // Corresponds to text-white
-    fontSize: 20, // Corresponds to text-3xl
-    fontFamily: "OldStandard-Bold",
-
-    marginBottom: 16, // Corresponds to mb-4
-    textAlign: "center",
-    lineHeight: 36, // Corresponds to leading-tight
-  },
-  actionButton: {
-    width: "50%", // Corresponds to w-full
-    backgroundColor: ColorsBarber.dark.item, // Corresponds to bg-blue-600
-    paddingVertical: 16, // Corresponds to py-4
-    borderRadius: 8, // Corresponds to rounded-lg
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5, // For Android shadow
-  },
-  actionButtonNo: {
-    width: "50%", // Corresponds to w-full
-    backgroundColor: ColorsBarber.dark.textColor, // Corresponds to bg-blue-600
-    paddingVertical: 16, // Corresponds to py-4
-    borderRadius: 8, // Corresponds to rounded-lg
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5, // For Android shadow
-  },
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.75)",
-    justifyContent: "center",
-    padding: 20,
-  },
-
-  modalContent: {
-    backgroundColor: ColorsBarber.dark.backgroundModal, // Corresponds to bg-gray-800
-    borderRadius: 12, // Corresponds to rounded-xl
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-    elevation: 15, // For Android shadow
-    padding: 32, // Corresponds to p-8
-    maxWidth: 384, // Corresponds to max-w-sm
-    width: "100%", // Corresponds to w-full
-    alignItems: "center", // Centers text and icon
-  },
-
-  header: {
-    flexDirection: "row",
-    gap: 20,
-  },
-
-  cancel: {
-    fontSize: 16,
-    color: ColorsBarber.dark.textColor,
-    fontWeight: "600",
-    padding: 10,
-    letterSpacing: 2,
-  },
-
-  done: {
-    fontSize: 16,
-    color: ColorsBarber.dark.textColor,
-    fontWeight: "600",
-    padding: 10,
-    letterSpacing: 2,
-  },
-
-  itemText: {
-    fontSize: 24,
-    fontFamily: "OldStandard-Bold",
-    color: ColorsBarber.dark.textColor,
-
-  },
-
-  selectedItemText: {
-    fontSize: 22,
-    color: "#000",
-    fontWeight: "bold",
-  },
-});
 export default TimePickerModal;

@@ -1,7 +1,7 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View } from "react-native";
 import { useEffect, useState } from "react";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { ColorsBarber } from "@/constants/Colors";
+import { AppText } from "@/components/ui";
 
 const RESEND_TIME = 50;
 const ResendOtpCodeTimer = ({ resendHandler }) => {
@@ -31,31 +31,16 @@ const ResendOtpCodeTimer = ({ resendHandler }) => {
   return (
     <View>
       {canResend ? (
-        <Text style={styles.resendText} onPress={handleResendCodeHandler}>
+        <AppText variant="bodySm" bold align="center" style={{ textDecorationLine: "underline" }} onPress={handleResendCodeHandler}>
           {localization.OTP_CODE.codeResendCapture}
-        </Text>
+        </AppText>
       ) : (
-        <Text style={styles.timerText}>
+        <AppText variant="bodySm" color="inkMuted" align="center">
           {localization.OTP_CODE.codeResend} {timer}
-        </Text>
+        </AppText>
       )}
+      
     </View>
   );
 };
-const styles = StyleSheet.create({
-  resendContainer: {
-    alignItems: "center",
-  },
-  resendText: {
-    color: ColorsBarber.dark.textColor,
-    fontSize: 16,
-    fontFamily: "OldStandard-Bold",
-  },
-  timerText: {
-    color: ColorsBarber.dark.inActiveTextColor,
-    fontFamily: "OldStandard-Bold",
-
-    fontSize: 14,
-  },
-});
 export default ResendOtpCodeTimer;

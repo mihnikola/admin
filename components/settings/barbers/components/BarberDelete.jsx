@@ -1,27 +1,19 @@
-import { useCompany } from "@/contexts/CompanyContext";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import SharedTabHeader from "@/shared-components/SharedTabHeader";
-import {
-  Platform,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
-import { useState } from "react";
-import SharedBackButton from "@/shared-components/SharedBackButton";
 import { router, useLocalSearchParams } from "expo-router";
-import useBarbers from "../hooks/useBarbers";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { FontAwesome } from "@expo/vector-icons";
-import SharedButtonRejected from "@/shared-components/SharedButtonRejected";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { DateSheet, InfoRow, InlineNotice, SubHeader } from "@/components/admin";
+import { Button, ConfirmDialog, Icon, ListGroup, MessageDialog, Screen } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { fullDateLabel, weekdayLong } from "@/lib/dates";
+import { makeStyles } from "@/theme";
+import useBarbers from "../hooks/useBarbers";
+
+/** Ukloni zaposlenog (Admin25): last working day + remove. Same checks as before. */
 function BarberDelete() {
-  const { company } = useCompany();
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const [showToPicker, setShowToPicker] = useState(false);
   const [toTime, setToTime] = useState(new Date());
@@ -63,9 +55,8 @@ function BarberDelete() {
     const result = await checkReservationIfExists(putData);
     setResponseDataFromServer(result);
   };
-  const onChangeTo = (event, selectedDate) => {
-    setShowToPicker(Platform.OS === "ios");
-    console.log(selectedDate);
+  const onChangeTo = (selectedDate) => {
+    setShowToPicker(false);
     if (selectedDate) {
       setToTime(selectedDate);
     }
@@ -77,166 +68,60 @@ function BarberDelete() {
   const cancelHandler = () => {
     setResponseDataFromServer(0);
   };
-  return (
-    <>
-      <View style={styles.container}>
-        <StatusBar backgroundColor="black" barStyle="light-content" />
-        <SharedBackButton
-          onPress={router.back}
-          styleBtn={{ marginLeft: 10, marginTop: 20 }}
-        />
+  // in words, as in the design: "četvrtak, 31. decembar 2026."
+  const dateLabel = `${weekdayLong(toTime, localization.code)}, ${fullDateLabel(toTime, localization.code)}`;
 
-        <SharedTabHeader
-          image={company?.media?.coverImageSettings}
-          title={localization.SETTINGS.removeBarber}
-        />
-        <Text style={styles.info}>{localization.SETTINGS.infoPrimary}</Text>
-        <Text style={styles.info}>{localization.SETTINGS.infoSecondary}</Text>
-        <Text style={styles.dateLabel}>{localization.SETTINGS.dateLabel}</Text>
-        <TouchableOpacity
-          style={styles.dateButton}
-          onPress={() => setShowToPicker(true)}
-        >
-          <Text style={styles.dateText}>
-            {toTime.toLocaleDateString("en-GB", {
-              timeZone: "Europe/Belgrade",
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}
-          </Text>
-        </TouchableOpacity>
-        {showToPicker && (
-          <DateTimePicker
-            value={toTime}
-            mode="date"
-            display="spinner"
-            timeZoneName="Europe/Belgrade"
-            onChange={onChangeTo}
-          />
-        )}
+  return (
+    <Screen>
+      <SubHeader title={localization.SETTINGS.removeBarber} />
+      <ScrollView contentContainerStyle={s.content}>
+        <InlineNotice>
+          {localization.SETTINGS.infoPrimary} {localization.SETTINGS.infoSecondary}
+        </InlineNotice>
+        <ListGroup>
+          <InfoRow icon="calendar" label={localization.SETTINGS.dateLabel} value={dateLabel} onPress={() => setShowToPicker(true)} />
+        </ListGroup>
+      </ScrollView>
+      <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+        <Button variant="danger" onPress={removeBarberHandler} loading={isLoading === "remove"} title={localization.BARBERS.removeBtn} />
       </View>
-      <View style={styles.btnContainer}>
-        <SharedButtonRejected
-          onPress={removeBarberHandler}
-          loading={isLoading === "remove"}
-          text={localization.BARBERS.removeBtn}
-        />
-      </View>
-      {responseDataFromServer !== 0 && (
-        <SharedQuestion
-          isOpen={responseDataFromServer !== 0}
-          onClose={cancelHandler}
-          onLogOut={removeBarberDEleteHandler}
-          icon={
-            <FontAwesome
-              name="question-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={
-            responseDataFromServer === 201
-              ? localization.BARBERS.deleteBarberQuestion
-              : localization.BARBERS.question
-          }
-          buttonTextYes={localization.PLACES.deleteBtn}
-          buttonTextNo={localization.PLACES.cancel}
-        />
-      )}
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmMessageHandler}
-          onConfirm={confirmMessageHandler}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {error?.length > 0 && (
-        <SharedMessage
-          isOpen={error?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmErrorMessageHandler}
-          onConfirm={confirmErrorMessageHandler}
-          buttonText="Ok"
-          title={error}
-        />
-      )}
-    </>
+      <DateSheet
+        visible={showToPicker}
+        onClose={() => setShowToPicker(false)}
+        value={toTime}
+        title={localization.SETTINGS.dateLabel}
+        onConfirm={onChangeTo}
+      />
+      <ConfirmDialog
+        isOpen={responseDataFromServer !== 0}
+        onClose={cancelHandler}
+        onConfirm={removeBarberDEleteHandler}
+        title={responseDataFromServer === 201 ? localization.BARBERS.deleteBarberQuestion : localization.BARBERS.question}
+        confirmText={localization.PLACES.deleteBtn}
+        cancelText={localization.PLACES.cancel}
+        destructive
+      />
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={confirmMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+      <MessageDialog
+        isOpen={error?.length > 0}
+        icon={<Icon name="close" size={48} color="danger" />}
+        onConfirm={confirmErrorMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={error}
+      />
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  btnContainer: {
-    flex: 0.1,
-    backgroundColor: ColorsBarber.dark.background,
-    padding: 30,
-    // flex: 0.1,
-    // margin: 30,
-  },
-  buttonRmv: {
-    backgroundColor: "rgb(129, 29, 29)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: 18,
-  },
-  dateText: {
-    fontSize: 16,
-    color: ColorsBarber.dark.textColor,
-    textAlign: "center",
-  },
-  dateButton: {
-    borderWidth: 1,
-    borderColor: "#fff",
-    borderRadius: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    backgroundColor: ColorsBarber.dark.item,
-    margin: 30,
-  },
-  info: {
-    color: ColorsBarber.dark.textColor,
-    padding: 10,
-    margin: 20,
-    fontSize: 20,
-    textAlign: "center",
-    fontFamily:"OldStandard-Regular"
-  },
-  dateLabel: {
-    
-    color: ColorsBarber.dark.textColor,
-    paddingTop: 10,
-    marginTop: 20,
-    fontSize: 20,
-    textAlign: "center",
-    fontFamily:"OldStandard-Regular"
-
-  },
-});
+const useStyles = makeStyles(() => ({
+  content: { paddingBottom: 24 },
+  foot: { paddingHorizontal: 16, paddingTop: 8 },
+}));
 
 export default BarberDelete;

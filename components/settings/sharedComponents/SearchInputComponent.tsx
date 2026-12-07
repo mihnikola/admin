@@ -1,66 +1,55 @@
-import { ColorsBarber } from "@/constants/Colors";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
-import { Ionicons } from "@expo/vector-icons";
-import React from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 
-function SearchInputComponent({
-  search,
-  setSearch,
-  placeholderText = null,
-  onFocus,
-  onBlur,
-}) {
+import { Icon, Pressable } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { fonts, makeStyles, radii, useTheme } from "@/theme";
+
+type SearchInputProps = {
+  search: string;
+  setSearch: (text: string) => void;
+  placeholderText?: string | null;
+  onFocus?: () => void;
+  onBlur?: () => void;
+};
+
+/** `ds-search`: sunken pill with a search icon and a clear button. */
+function SearchInputComponent({ search, setSearch, placeholderText = null, onFocus, onBlur }: SearchInputProps) {
+  const s = useStyles();
+  const { colors } = useTheme();
   const { localization } = useLocalization();
   return (
-    <View style={styles.searchContainer}>
+    <View style={s.box}>
+      <Icon name="search" size="sm" color="inkMuted" />
       <TextInput
-        style={styles.searchInput}
+        style={s.input}
         placeholder={placeholderText || localization.CLIENTS.search}
         value={search}
         onChangeText={setSearch}
-        placeholderTextColor={ColorsBarber.dark.inActiveTextColor}
+        placeholderTextColor={colors.inkFaint}
         onFocus={onFocus}
         onBlur={onBlur}
+        autoCorrect={false}
       />
-
       {search.length > 0 && (
-        <TouchableOpacity
-          onPress={() => setSearch("")}
-          style={styles.clearButton}
-        >
-          <Ionicons name="close-circle" size={22} color={ColorsBarber.dark.textColorInput} />
-        </TouchableOpacity>
+        <Pressable onPress={() => setSearch("")} hitSlop={8} accessibilityLabel="Clear">
+          <Icon name="close" size="sm" color="inkMuted" />
+        </Pressable>
       )}
     </View>
   );
 }
-const styles = StyleSheet.create({
-  searchContainer: {
-    justifyContent: "center",
 
-  },
-
-  searchInput: {
-    // backgroundColor: "#3f3f3f",
-    backgroundColor: ColorsBarber.dark.inputField,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    borderRadius: 8,
-    padding: 14,
-    paddingRight: 45, // prostor za X ikonu
-    fontSize: 18,
-    color: ColorsBarber.dark.textColorInput,
-    fontFamily: "OldStandard-Bold",
-  },
-
-  clearButton: {
-    position: "absolute",
-    right: 12,
-    height: "100%",
-    justifyContent: "center",
+const useStyles = makeStyles((colors) => ({
+  box: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 8,
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceSunken,
   },
-});
+  input: { flex: 1, fontFamily: fonts.sans, fontSize: 16, color: colors.ink, paddingVertical: 0 },
+}));
+
 export default SearchInputComponent;

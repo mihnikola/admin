@@ -4,6 +4,10 @@ export const ENG_LOCALIZATION = {
     CLIENTS: "Clients",
     APPOINTMENTS: "Appointments",
     SETTINGS: "Settings",
+    TODAY: "Today",
+    CALENDAR: "Calendar",
+    REQUESTS: "Requests",
+    MORE: "More",
   },
   AUTHORIZATION: {
     error: "You are logged in on another device.",
@@ -13,10 +17,17 @@ export const ENG_LOCALIZATION = {
   },
   ADDRESERVATION: {
     add: "Add reservation",
+    new: "New reservation",
+    step: (n, t) => `Step ${n} of ${t}`,
   },
   code: "en",
   HOME: {
-    absenceManager: "Absence Management",
+    now: "Now",
+    nextClient: "Next client",
+    noUpcoming: "No upcoming appointments",
+    shortcuts: "Shortcuts",
+    unknownUser: "Unknown user",
+    absenceManager: "Absence overview",
     listRequirements: "List of requirements",
     listAbsence: "List of absences",
     missed: "Missed treatman?",
@@ -49,6 +60,8 @@ export const ENG_LOCALIZATION = {
     title: "No Internet",
   },
   BARBERS: {
+    noResults: "No results",
+    empty: "No team members yet",
     notDelete: `This barber can’t be deleted while there are active scheduled bookings.`,
     deleteBarberQuestion: `Are you sure you want to delete this barber? This will also cancel all of the barber's active appointments.`,
     question: "Are you sure you want to delete this barber?",
@@ -82,6 +95,7 @@ export const ENG_LOCALIZATION = {
     error: "Error while fetching company data...",
   },
   CLIENTS: {
+    count: (n) => `${n} ${n === 1 ? "client" : "clients"}`,
     changeColor: "Color is successfully updated",
     addColor: "Color is successfully added",
     search: "Search...",
@@ -99,7 +113,12 @@ export const ENG_LOCALIZATION = {
     deactivate: "User deactivated successfully.",
     errorInfo: "This device doesn't support calling.",
     errorCall: "Error while dialing up...",
-    notFound: "Clients don't found",
+    notFound: "No clients found",
+    finishedShort: "completed",
+    missedShort: "missed",
+    totalShort: "RSD total",
+    clientTitle: "Client",
+    phoneLabel: "Phone",
   },
   STATUS: {
     pending: "Pending",
@@ -199,6 +218,7 @@ export const ENG_LOCALIZATION = {
 
   },
   SERVICES: {
+    count: (n) => `${n} ${n === 1 ? "service" : "services"}`,
     continue: "Continue",
     plus: "Additional",
     totalDuration: "Total duration",
@@ -226,6 +246,9 @@ export const ENG_LOCALIZATION = {
     question: "Do you want to delete this service?",
     confirmButton: "Ok",
     notFound: "Services are not available",
+    addPhoto: "Add photo",
+    newService: "New service",
+    editService: "Edit service",
     notFoundCategory: "Categories are not available"
   },
   DETAILS: {
@@ -245,6 +268,7 @@ export const ENG_LOCALIZATION = {
   },
 
   APPOINTMENTS: {
+    detailTitle: "Reservation",
     saveChanges: "Save changes",
     completed: "Appointment completed successfully",
     missedReservation: {
@@ -265,17 +289,17 @@ export const ENG_LOCALIZATION = {
       errorMessage: "Error on qstash service",
     },
     rejectReservation: {
-      rejectButton: "Rejected",
+      rejectButton: "Reject",
       rejectQuestion: "Are you sure you want to reject this reservation?",
       yesButton: "Yes",
       noButton: "No",
       confirmMessage: "Reservation is rejected successfully",
       errorMessage: "Reservation is not exist",
-      info: "Reservation is cancelled",
+      info: "Reservation is rejected",
     },
     approveReservation: {
       descReservation: "Description of tretman",
-      approveButton: "Approved",
+      approveButton: "Approve",
       approveQuestion: "Are you sure you want to approve this reservation?",
       yesButton: "Yes",
       noButton: "No",
@@ -301,6 +325,8 @@ export const ENG_LOCALIZATION = {
   },
 
   SETTINGS: {
+    SECTIONS: { salon: "Salon", reservations: "Reservations", app: "App" },
+    THEME: { title: "Theme", system: "System", light: "Light", dark: "Dark" },
     EMPLOYERSPLACES: {
       success: "Employers are successfully attachment on current location",
       submit: "Save",

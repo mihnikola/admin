@@ -1,30 +1,10 @@
 {
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts",
-    "shared-hooks/useFetchLocations.jsx",
-    "shared-components/SharedCoverImage.jsx",
-    "components/settings/absence/components/AbsentHourManagement.jsx",
-    "components/settings/AssignLocationScree.jsx",
-    "components/settings/AssignServicesScreen.jsx",
-    "components/home/components/UpcomingAppointmentCard.jsx",
-    "components/settings/LocationComponent.jsx",
-    "shared-components/SharedCard.jsx",
-    "components/home/components/DateComponent.jsx",
-    "components/home/components/HomeImage.jsx",
-    "components/home/components/HomeScreen.jsx",
-    "components/home/components/MenuServices.jsx",
-    "components/settings/locations/components/WorkHourManagement.jsx"
-, "components/EventTimeLineList.jsx", "components/settings/absence/components/DateAbsentComponent.jsx", "components/settings/absence/components/TimeAbsentComponent.jsx", "wrapper/WrapperKeyboard.jsx", "components/settings/components/SettingsItem.jsx"  ],
-  "extends": "expo/tsconfig.base"
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

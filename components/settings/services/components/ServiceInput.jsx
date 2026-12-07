@@ -1,71 +1,51 @@
-import { View, Text, TextInput, StyleSheet } from "react-native";
-import { FontAwesome } from "@expo/vector-icons";
 import { forwardRef } from "react";
-import { ColorsBarber } from "@/constants/Colors";
+import { Text, TextInput, View } from "react-native";
 
+import { Icon } from "@/components/ui";
+import { fonts, makeStyles, useTheme } from "@/theme";
+
+// legacy FontAwesome names used by callers → design-system icons
+const ICONS = { scissors: "scissors", money: "price", history: "clock" };
+
+/** Form row with inline input (`ds-fr` + input): icon, small label, value. */
 const ServiceInput = forwardRef((props, ref) => {
+  const s = useStyles();
+  const { colors } = useTheme();
+  const { icon, label, error, setValue, onChangeText, keyboardType, ...rest } = props;
   return (
-    <View style={[styles.container, props.error && styles.error]}>
-      <View style={styles.iconContainer}>
-        <FontAwesome
-          name={props.icon}
-          size={props.icon === "history" ? 24 : 20}
-          color={ColorsBarber.dark.textColorInput}
-        />
-      </View>
-
-      <View style={{ flex: 1 }}>
-        <Text style={styles.label}>{props.label}</Text>
-
+    <View style={[s.row, error && s.error]}>
+      <Icon name={ICONS[icon] ?? "pencil"} size="sm" color="inkMuted" />
+      <View style={s.body}>
+        <Text style={s.label}>{label}</Text>
         <TextInput
-          {...props}
+          {...rest}
           ref={ref}
-          style={styles.input}
-          value={props.value}
-          onChangeText={
-            props.keyboardType === "numeric"
-              ? props.onChangeText(props.setValue, 1000)
-              : props.onChangeText
-          }
-          placeholder={props.placeholder}
-          placeholderTextColor={ColorsBarber.dark.inActiveTextColor}
-          keyboardType={props.keyboardType}
+          style={s.input}
+          keyboardType={keyboardType}
+          onChangeText={keyboardType === "numeric" ? onChangeText(setValue, 1000) : onChangeText}
+          placeholderTextColor={colors.inkFaint}
         />
       </View>
     </View>
   );
 });
-const styles = StyleSheet.create({
-  container: {
+ServiceInput.displayName = "ServiceInput";
+
+const useStyles = makeStyles((colors) => ({
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: ColorsBarber.dark.inputField,
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 7,
+    gap: 12,
+    minHeight: 64,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
-  error: {
-    borderWidth: 1,
-    borderColor: "red",
-  },
-
-  iconContainer: {
-    marginRight: 14,
-  },
-
-  label: {
-    color: ColorsBarber.dark.textColorInput,
-    fontSize: 12,
-    marginBottom: 2,
-    fontFamily: "OldStandard-Bold",
-  },
-
-  input: {
-    color: ColorsBarber.dark.textColorInput,
-    fontSize: 16,
-    padding: 0,
-    fontFamily: "OldStandard-Regular",
-  },
-});
+  error: { borderBottomColor: colors.danger },
+  body: { flex: 1 },
+  label: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted },
+  input: { fontFamily: fonts.sans, fontSize: 16, color: colors.ink, paddingVertical: 2, marginTop: 2 },
+}));
 
 export default ServiceInput;

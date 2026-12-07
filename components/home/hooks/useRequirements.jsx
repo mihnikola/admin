@@ -19,7 +19,8 @@ const useRequirements = () => {
         setRequirements(response.data);
       }
     } catch (err) {
-      setError(localization.PLACES.error);
+      console.log("useRequirements error", err?.response?.status, err?.response?.data ?? err?.message);
+      setError(localization.SERVER_RESPONSE.error);
     } finally {
       setIsLoading(null);
     }

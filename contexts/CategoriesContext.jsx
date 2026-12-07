@@ -4,7 +4,7 @@ import { get, post, put, delete as deleteRequest } from "@/api/apiService";
 import { router } from "expo-router";
 import useServices from "@/components/settings/services/hooks/useServices";
 
-const CategoriesContext = createContext(null);
+const CategoriesContext = createContext(/** @type {any} */ (null));
 
 export const CategoriesProvider = ({ children }) => {
   const [categories, setCategories] = useState([]);

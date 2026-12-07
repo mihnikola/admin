@@ -1,18 +1,18 @@
-import { FontAwesome } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
 import { router, useLocalSearchParams } from "expo-router";
-import { ColorsBarber } from "@/constants/Colors";
-import Loader from "@/shared-components/Loader";
-import CategoryItem from './CategoryItem';
-import CategoryHeaderComponent from './CategoryHeaderComponent';
-import SearchInputComponent from "../../sharedComponents/SearchInputComponent";
-import { SharedButton } from "@/shared-components/SharedButton";
-import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import { useEffect, useState } from "react";
+import { FlatList, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SubHeader } from "@/components/admin";
+import { Button, EmptyState, Icon, MessageDialog, Pressable, Screen, SkeletonList } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import SearchInputComponent from "../../sharedComponents/SearchInputComponent";
+import CategoryItem from "./CategoryItem";
+
+/** Kategorije (Admin21): pick the category of a service; add / edit categories. */
 const Categories = () => {
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const { categoryId, serviceId, name } = useLocalSearchParams();
   const itemData = { name };
@@ -34,7 +34,6 @@ const Categories = () => {
   } = useServiceCategory();
 
   const [selectedItem, setSelectedItem] = useState(categoryId ? { _id: categoryId } : null);
-  const [isError, setIsError] = useState(null);
   const [search, setSearch] = useState("");
 
   const addCategoryToService = async () => {
@@ -50,9 +49,6 @@ const Categories = () => {
   const filterCategories = categories.filter((category) =>
     category.name.nameEn.toLowerCase().includes(search.toLowerCase()) || category.name.nameLocal.toLowerCase().includes(search.toLowerCase())
   );
-  const cancelHandler = () => {
-    setIsError(null);
-  };
   const addServiceRouter = () => {
     router.push("/(tabs)/(03_settings)/addCategory");
   };
@@ -79,100 +75,49 @@ const Categories = () => {
 
 
   return (
-    <View style={styles.container}>
-      <CategoryHeaderComponent addServiceRouter={addServiceRouter} onPress={router.back} name={itemData?.name} title={localization.CATEGORY.list} />
-      <View style={styles.searchInputContainer}>
+    <Screen mode="keyboard">
+      <SubHeader
+        title={localization.CATEGORY.list}
+        right={
+          <Pressable onPress={addServiceRouter} hitSlop={8} accessibilityLabel={localization.CATEGORY.add}>
+            <Icon name="plus" size="md" />
+          </Pressable>
+        }
+      />
+      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <SearchInputComponent search={search} setSearch={setSearch} />
       </View>
-      {isLoading === "get" && <Loader />}
-
-      {isLoading !== "get" && (
+      {isLoading === "get" ? (
+        <SkeletonList count={5} leading="none" lines={1} />
+      ) : (
         <FlatList
           data={filterCategories}
-          keyExtractor={(item) => item._id}
+          keyExtractor={(item) => String(item._id)}
           renderItem={({ item }) => (
             <CategoryItem selectedItem={selectedItem} checkHandler={checkHandler} item={item} startEditing={startEditing} />
           )}
-          ListEmptyComponent={
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-              <Text style={{ color: ColorsBarber.dark.textColor, fontSize: 20, fontFamily: "OldStandard-Regular" }}>{localization.SERVICES.notFoundCategory}</Text>
-            </View>
-          }
+          contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={<EmptyState icon="menu" title={localization.SERVICES.notFoundCategory} />}
         />
       )}
-      <View style={{ paddingHorizontal: 10 }}>
-        <SharedButton
-          text={categoryId ? localization.CATEGORY.changeCategory : localization.SERVICES.submitAdd}
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 + insets.bottom }}>
+        <Button
+          title={categoryId ? localization.CATEGORY.changeCategory : localization.SERVICES.submitAdd}
           disabled={!selectedItem?._id || selectedItem._id === categoryId}
-          loading={isLoading === 'addEdit'}
+          loading={isLoading === "addEdit"}
           onPress={addCategoryToService}
         />
       </View>
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={() => confirmHandler(serviceId)}
-          onConfirm={() => confirmHandler(serviceId)}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {isError?.length > 0 && (
-        <SharedMessage
-          isOpen={isError?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={cancelHandler}
-          onConfirm={cancelHandler}
-          buttonText="Ok"
-          title={isError}
-        />
-      )}
-    </View>
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={() => confirmHandler(serviceId)}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+    </Screen>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  searchInputContainer: {
-    marginBottom: 10,
-    marginHorizontal: 12,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 10,
-  },
-  input: {
-    backgroundColor: "#1e1e1e",
-    color: "#fff",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 8,
-    fontFamily: "OldStandard-Bold",
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-
-});
 
 export default Categories;

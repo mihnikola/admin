@@ -4,6 +4,10 @@ export const SRB_LOCALIZATION = {
     CLIENTS: "Klijenti",
     APPOINTMENTS: "Rezervacije",
     SETTINGS: "Podešavanje",
+    TODAY: "Danas",
+    CALENDAR: "Kalendar",
+    REQUESTS: "Zahtevi",
+    MORE: "Više",
   },
   AUTHORIZATION: {
     error: "Ulogovani ste na drugom uredjaju",
@@ -17,11 +21,18 @@ export const SRB_LOCALIZATION = {
   },
   ADDRESERVATION: {
     add: "Dodaj rezervaciju",
+    new: "Nova rezervacija",
+    step: (n, t) => `Korak ${n} od ${t}`,
   },
 
   code: "sr",
   HOME: {
-    absenceManager: "Upravljanje odsustvima",
+    now: "Trenutno",
+    nextClient: "Sledeći klijent",
+    noUpcoming: "Nema zakazanih termina",
+    shortcuts: "Prečice",
+    unknownUser: "Nepoznati korisnik",
+    absenceManager: "Pregled odsustva",
     listRequirements: "Lista zahteva",
     listAbsence: "Lista odsustva",
     missed: "Propušten termin?",
@@ -49,6 +60,11 @@ export const SRB_LOCALIZATION = {
     error: "Greška prilikom uzimanja podataka o kompaniji...",
   },
   CLIENTS: {
+    count: (n) => {
+      const n10 = n % 10, n100 = n % 100;
+      const form = n10 === 1 && n100 !== 11 ? 0 : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 1 : 2;
+      return `${n} ${["klijent", "klijenta", "klijenata"][form]}`;
+    },
     changeColor: "Boja je uspešno promenjena",
     addColor: "Boja je uspešno uneta",
     search: "Pretraži...",
@@ -67,6 +83,11 @@ export const SRB_LOCALIZATION = {
     errorInfo: "Pozivanje nije podržano na ovom uređaju.",
     errorCall: "Došlo je do problema prilikom poziva.",
     notFound: "Nema dostupnih klijenata",
+    finishedShort: "završeno",
+    missedShort: "propušteno",
+    totalShort: "RSD ukupno",
+    clientTitle: "Klijent",
+    phoneLabel: "Telefon",
   },
   STATUS: {
     pending: "Na čekanju",
@@ -148,6 +169,11 @@ export const SRB_LOCALIZATION = {
     questionRegular: "Da li ste sigurni da želite da obrišete ovu kategoriju?"
   },
   SERVICES: {
+    count: (n) => {
+      const n10 = n % 10, n100 = n % 100;
+      const form = n10 === 1 && n100 !== 11 ? 0 : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 1 : 2;
+      return `${n} ${["usluga","usluge","usluga"][form]}`;
+    },
     continue: "Nastavi",
     plus: "Dodatno",
     totalDuration: "Ukupno trajanje",
@@ -176,6 +202,9 @@ export const SRB_LOCALIZATION = {
     question: "Da li ste sigurni da želite da izbrišete uslugu?",
     confirmButton: "Ok",
     notFound:"Usluge nisu dostupne",
+    addPhoto: "Dodaj fotografiju",
+    newService: "Nova usluga",
+    editService: "Izmena usluge",
     notFoundCategory:"Kategorije nisu dostupne"
   },
   DATE: {
@@ -226,6 +255,7 @@ export const SRB_LOCALIZATION = {
     phoneNumber: "Broj telefona",
   },
   APPOINTMENTS: {
+    detailTitle: "Rezervacija",
     saveChanges: "Sačuvaj promenu",
     completed: "Termin je uspešno završen",
     missedReservation: {
@@ -250,7 +280,7 @@ export const SRB_LOCALIZATION = {
       noButton: "Ne",
       confirmMessage: "Rezervacija je uspešno odbijena",
       errorMessage: "Rezervacija ne postoji",
-      info: "Rezervacija je otkazana",
+      info: "Rezervacija je odbijena",
     },
     cancelReservation: {
       errorMessage: "Greska na qstash servisu",
@@ -288,6 +318,8 @@ export const SRB_LOCALIZATION = {
     title: "Nema Internet konekcije",
   },
   BARBERS: {
+    noResults: "Nema rezultata",
+    empty: "Još nema zaposlenih",
     notDelete:
       "Frizer ne može biti obrisan dok postoje aktivni zakazani termini.",
     deleteBarberQuestion:
@@ -320,6 +352,8 @@ export const SRB_LOCALIZATION = {
     errorExist: "Email vec postoji",
   },
   SETTINGS: {
+    SECTIONS: { salon: "Salon", reservations: "Rezervacije", app: "Aplikacija" },
+    THEME: { title: "Tema", system: "Sistemska", light: "Svetla", dark: "Tamna" },
     EMPLOYERSPLACES: {
       success: "Zaposleni su uspešno dodeljeni na datu lokaciju",
       submit: "Sačuvaj",

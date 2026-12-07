@@ -4,7 +4,7 @@ import { useLocalization } from "./LocalizationContext";
 import { get } from "@/api/apiService";
 import { convertTimeHandler } from "../helpers";
 
-const HomeDataContext = createContext(null);
+const HomeDataContext = createContext(/** @type {any} */ (null));
 export const useHomeData = () => {
   return useContext(HomeDataContext);
 };

@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { ENG_LOCALIZATION } from "../helpers/en-locale";
-import { SRB_LOCALIZATION } from "../helpers/srb-locale";
+import { LOCALES } from "../helpers/locales";
+import { isLanguageCode, serverLanguage } from "@/lib/languages";
 import { getLanguageValue, setLanguageValue } from "../helpers/language";
 import { getStorage } from "@/helpers/token";
 import { put } from "@/api/apiService";
 
-const LocalizationContext = createContext(null);
+const LocalizationContext = createContext(/** @type {any} */ (null));
 export const useLocalization = () => {
   return useContext(LocalizationContext);
 };
 export const LocalizationProvider = ({ children }) => {
-  const [localization, setLocalization] = useState(SRB_LOCALIZATION);
+  const [localization, setLocalization] = useState(LOCALES.sr);
 
   const getLanguageFromStorage = async () => {
     await getLanguageValue().then((res) => {
@@ -18,7 +18,7 @@ export const LocalizationProvider = ({ children }) => {
         const prom = { code: res };
         changeLocalization(prom);
       } else {
-        setLocalization(SRB_LOCALIZATION);
+        setLocalization(LOCALES.sr);
       }
     });
   };
@@ -27,7 +27,8 @@ export const LocalizationProvider = ({ children }) => {
   }, []);
 
   const changeFirebaseLocalization = async (lang) => {
-    const langData = lang === "en" ? "en" : "sr";
+    // the backend only knows sr/en (push texts, Language collection)
+    const langData = serverLanguage(lang);
     try {
       const token = await getStorage();
       if (!token) return;
@@ -41,12 +42,7 @@ export const LocalizationProvider = ({ children }) => {
     changeFirebaseLocalization(code);
 
     setLanguageValue(code);
-    if (code === "en") {
-      setLocalization(ENG_LOCALIZATION);
-    }
-    if (code === "sr") {
-      setLocalization(SRB_LOCALIZATION);
-    }
+    if (isLanguageCode(code)) setLocalization(LOCALES[code]);
   };
   return (
     <LocalizationContext.Provider value={{ localization, changeLocalization }}>

@@ -148,10 +148,10 @@ export class NotificationService {
         content: {
           title:
             remoteMessage.notification?.title ??
-            remoteMessage.data?.title ??
+            asText(remoteMessage.data?.title) ??
             "Notification",
           body:
-            remoteMessage.notification?.body ?? remoteMessage.data?.body ?? "",
+            remoteMessage.notification?.body ?? asText(remoteMessage.data?.body) ?? "",
           data: remoteMessage.data,
         },
         trigger: null,
@@ -226,3 +226,8 @@ export class NotificationService {
   }
 }
 export default new NotificationService();
+
+/** FCM data values are strings, but the SDK types them as `string | object`. */
+function asText(value: string | object | undefined): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}

@@ -1,35 +1,31 @@
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedButton } from "@/shared-components/SharedButton";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import {
-  FontAwesome,
-  MaterialCommunityIcons,
-  Octicons,
-} from "@expo/vector-icons";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
-import useManagerReservation from "./hooks/useManagerReservation";
-import { SharedLoader } from "@/shared-components/SharedLoader";
-import LimitComponent from "./LimitComponent";
-import LimitDescription from "./LimitDescription";
-import { ColorsBarber } from "@/constants/Colors";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { router } from "expo-router";
+import { ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { InlineNotice, SubHeader } from "@/components/admin";
+import { Button, Icon, ListGroup, Loader, MessageDialog, Screen } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { fonts, makeStyles } from "@/theme";
+import LimitComponent from "./LimitComponent";
+import useManagerReservation from "./hooks/useManagerReservation";
+
+const handleNumberInput =
+  (setValue, maxLength = 4) =>
+  (text) =>
+    setValue(text.replace(/\D/g, "").slice(0, maxLength));
+
+/** Ograničenja (Admin31): daily / weekly / monthly reservation limits. */
 export default function ManagerReservation() {
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
+  const L = localization.SETTINGS.LIMIT;
   const {
     isLoading,
     submitHandler,
     refreshHandler,
     isMessage,
     lastResponse,
-    setIsMessage,
+    getLimitation,
     dailyLimit,
     setDailyLimit,
     weeklyLimit,
@@ -40,128 +36,49 @@ export default function ManagerReservation() {
     error,
   } = useManagerReservation();
 
-  if (isLoading === "get") {
-    return <SharedLoader isOpen={isLoading === "get"} />;
-  }
-
-  const handleNumberInput =
-    (setValue, maxLength = 4) =>
-    (text) => {
-      const cleaned = text.replace(/\D/g, "").slice(0, maxLength);
-      setValue(cleaned);
-    };
-
   return (
-    <KeyboardAvoidingView
-      style={styles.containerKeyboard}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <SharedBackButton
-          onPress={router.back}
-          absolutePosition={false}
-          width
-          styleBtn={{ marginTop: 40, marginHorizontal: 15 }}
-        />
-      <ScrollView contentContainerStyle={styles.container}>
-        
-
-        <LimitDescription
-          title={localization.SETTINGS.LIMIT.capture}
-          subTitle={localization.SETTINGS.LIMIT.subTitle}
-          description={localization.SETTINGS.LIMIT.info}
-        />
-        <LimitComponent
-          label={localization.SETTINGS.LIMIT.day}
-          icon={
-            <MaterialCommunityIcons
-              name="weather-sunset-up"
-              size={28}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          value={dailyLimit}
-          setValue={setDailyLimit}
-          onChangeValueLimit={handleNumberInput}
-        />
-        <LimitComponent
-          label={localization.SETTINGS.LIMIT.week}
-          icon={
-            <Octicons
-              name="calendar"
-              size={26}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          value={weeklyLimit}
-          setValue={setWeeklyLimit}
-          onChangeValueLimit={handleNumberInput}
-        />
-        <LimitComponent
-          label={localization.SETTINGS.LIMIT.month}
-          icon={
-            <MaterialCommunityIcons
-              name="progress-clock"
-              size={28}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          value={monthlyLimit}
-          setValue={setMonthlyLimit}
-          onChangeValueLimit={handleNumberInput}
-        />
-      </ScrollView>
-      <View style={{ marginHorizontal: 20 }}>
-        <SharedButton
-          loading={isLoading === "put"}
-          onPress={submitHandler}
-          text={localization.SETTINGS.LIMIT.submit}
-        />
+    <Screen mode="keyboard">
+      <SubHeader title={L.title} />
+      {isLoading === "get" ? (
+        <Loader />
+      ) : (
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <Text style={s.lead}>{L.subTitle}</Text>
+          {/* saved values (the fields below hold the new ones) */}
+          <InlineNotice>
+            {`${L.info}\n`}
+            {`${L.daily} ${getLimitation?.counterDaily ?? "–"}  ·  ${L.weekly} ${getLimitation?.counterWeekly ?? "–"}  ·  ${L.monthly} ${getLimitation?.counterMonthly ?? "–"}`}
+          </InlineNotice>
+          <ListGroup>
+            <LimitComponent label={L.day} value={dailyLimit} setValue={setDailyLimit} onChangeValueLimit={handleNumberInput} />
+            <LimitComponent label={L.week} value={weeklyLimit} setValue={setWeeklyLimit} onChangeValueLimit={handleNumberInput} />
+            <LimitComponent label={L.month} value={monthlyLimit} setValue={setMonthlyLimit} onChangeValueLimit={handleNumberInput} />
+          </ListGroup>
+        </ScrollView>
+      )}
+      <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+        <Button loading={isLoading === "put"} onPress={submitHandler} title={L.submit} />
       </View>
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          buttonText="OK"
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={lastResponse}
-          onClose={() => setIsMessage(false)}
-          onConfirm={refreshHandler}
-        />
-      )}
-      {error?.length > 0 && (
-        <SharedMessage
-          isOpen={error?.length > 0}
-          buttonText="OK"
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={error}
-          onClose={() => setError(null)}
-          onConfirm={() => setError(null)}
-        />
-      )}
-    </KeyboardAvoidingView>
+      <MessageDialog
+        isOpen={isMessage}
+        buttonText={localization.BUTTONS.ok}
+        icon={<Icon name="check" size={48} color="success" />}
+        title={lastResponse}
+        onConfirm={refreshHandler}
+      />
+      <MessageDialog
+        isOpen={error?.length > 0}
+        buttonText={localization.BUTTONS.ok}
+        icon={<Icon name="close" size={48} color="danger" />}
+        title={error}
+        onConfirm={() => setError(null)}
+      />
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 24,
-    marginTop: 15,
-    backgroundColor: ColorsBarber.dark.background,
-    justifyContent: "center",
-  },
-  containerKeyboard: {
-    flex: 1,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  content: { paddingBottom: 24 },
+  lead: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 22, color: colors.inkMuted, paddingHorizontal: 16, paddingBottom: 8 },
+  foot: { paddingHorizontal: 16, paddingTop: 8 },
+}));

@@ -10,7 +10,7 @@ import { useLocalization } from "./LocalizationContext";
 import { getExpoTokenStorage } from "@/helpers/expoToken";
 
 // Create the context with a default value of false
-export const AuthContext = createContext(null);
+export const AuthContext = createContext(/** @type {any} */ (null));
 
 export const useAuth = () => {
   return useContext(AuthContext);

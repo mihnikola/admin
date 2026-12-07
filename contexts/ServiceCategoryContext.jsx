@@ -2,8 +2,9 @@ import { createContext, useContext, useState } from "react";
 import { useLocalization } from "./LocalizationContext";
 import { get, delete as deleteRequest, getData, put, post } from "@/api/apiService";
 import { router } from "expo-router";
+import { apiName } from "@/lib/languages";
 
-const ServiceCategoryContext = createContext();
+const ServiceCategoryContext = createContext(/** @type {any} */ (null));
 
 export const ServiceCategoryProvider = ({ children }) => {
     const [serviceData, setServicesData] = useState([]);
@@ -59,7 +60,7 @@ export const ServiceCategoryProvider = ({ children }) => {
     const navigateToCategory = (data) => {
         router.push({
             pathname: "/(tabs)/(03_settings)/getCategories",
-            params: { categoryId: data?.category?._id || null, name: localization.code === 'en' ? data?.name?.nameEn : data?.name?.nameLocal, serviceId: data?._id || data?.id },
+            params: { categoryId: data?.category?._id || null, name: apiName(data?.name, localization.code), serviceId: data?._id || data?.id },
         });
 
     }

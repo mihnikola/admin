@@ -1,5 +1,6 @@
 // src/api/apiService.js
 import { getLanguageValue } from "@/helpers/language";
+import { serverLanguage } from "@/lib/languages";
 import { getStorage } from "@/helpers/token";
 import axios from "axios";
 import { showGlobalMessage } from "@/helpers/error-handler";
@@ -32,11 +33,8 @@ instance.interceptors.request.use(
     if (timeZoneValue) {
       config.headers["Time-Zone"] = timeZoneValue;
     }
-    if (languageValue) {
-      config.headers["Language"] = languageValue;
-    } else {
-      config.headers["Language"] = "sr";
-    }
+    // the backend only has sr/en; other app languages talk to it in English
+    config.headers["Language"] = serverLanguage(languageValue);
     config.headers["X-Tenant-Id"] = tenantId;
 
     return config;
@@ -51,19 +49,21 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.data && error.response.data.message) {
-      if (error.response.data?.code === "UNAUTHORIZED_TOKEN") {
+    if (error.response?.data?.message) {
+      if (error.response.data.code === "UNAUTHORIZED_TOKEN") {
         showGlobalMessage({
           type: "UNAUTHORIZED_TOKEN",
         });
       }
-      if (error.response?.data?.code === "ACCOUNT_DELETED") {
+      if (error.response.data.code === "ACCOUNT_DELETED") {
         showGlobalMessage({
           type: "ACCOUNT_DELETED",
         });
       }
-      return Promise.reject(error);
     }
+    // Always reject: network/config errors (no response) used to resolve as `undefined`,
+    // which surfaced as "Cannot read property 'data' of undefined" and hid the real cause.
+    return Promise.reject(error);
   },
 );
 
