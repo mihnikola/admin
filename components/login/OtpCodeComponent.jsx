@@ -3,20 +3,19 @@ import {
   getOtpParamsStorage,
   removeOtpParamsStorage,
 } from "@/helpers/verificationOtpParams";
-import { View, Text, StyleSheet } from "react-native";
+import { View } from "react-native";
 import useSubmitOtpCode from "./hooks/useSubmitOtpCode";
 import { router } from "expo-router";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import WrapperAuth from "./../../wrapper/WrapperAuth";
-import { SharedButton } from "@/shared-components/SharedButton";
 import OtpInput from "./OtpCodeInput";
 import ResendOtpCodeTimer from "./ResendOtpCodeTimer";
 import { useEffect, useState } from "react";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { FontAwesome } from "@expo/vector-icons";
-import { ColorsBarber } from "@/constants/Colors";
 
+import { AppText, BackButton, Button, Icon, MessageDialog, Screen } from "@/components/ui";
+import { makeStyles } from "@/theme";
+
+/** OTP code (forgot password / verification): six boxes, resend timer, submit. */
 const OtpCodeComponent = () => {
+  const styles = useStyles();
   const [code, setCode] = useState(Array(6).fill(""));
   const [verifyData, setVerifyData] = useState(null);
   const { localization } = useLocalization();
@@ -109,106 +108,45 @@ const OtpCodeComponent = () => {
 
   if (verifyData) {
     return (
-      <WrapperAuth>
-        <SharedBackButton
-          onPress={router.back}
-          absolutePosition={false}
-          styleBtn={{ marginBottom: 30 }}
-        />
+      <Screen mode="form">
+        <BackButton style={styles.back} />
 
-        <View style={{ flex: 1 }}>
-          <View>
-            <Text style={styles.mainTitle}>
-              {localization.OTP_CODE.mainTitle}
-            </Text>
-          </View>
-          <View style={{ marginTop: 20 }}>
-            <Text style={styles.subtitle}>
-              {localization.OTP_CODE.subtitlePrimary} {verifyData?.email}.
-            </Text>
-            <Text style={styles.subtitle}>
-              {localization.OTP_CODE.subtitleSecondary}
-            </Text>
-          </View>
+        <View style={styles.body}>
+          <AppText variant="displayLg">{localization.OTP_CODE.mainTitle}</AppText>
+          <AppText color="inkMuted" style={styles.lead}>
+            {localization.OTP_CODE.subtitlePrimary} {verifyData?.email}. {localization.OTP_CODE.subtitleSecondary}
+          </AppText>
           <OtpInput code={code} setCode={setCode} />
           <ResendOtpCodeTimer resendHandler={handleResendCodeHandler} />
         </View>
-        <View style={styles.btnFooter}>
-          <SharedButton
-            disabled={code.join("").length < 6}
-            onPress={handleVerify}
-            text={localization.SUBMIT.label}
-            loading={isLoading}
-          />
-        </View>
+        <Button
+          style={styles.submit}
+          disabled={code.join("").length < 6}
+          onPress={handleVerify}
+          title={localization.SUBMIT.label}
+          loading={isLoading}
+        />
         {isMessage && (
-          <SharedMessage
+          <MessageDialog
             isOpen={isMessage}
             onClose={!error ? confirmHandler : confirmHandler2}
             onConfirm={!error ? confirmHandler : confirmHandler2}
-            icon={
-              <FontAwesome
-                name={error ? "close" : "check-circle-o"}
-                size={64}
-                color={ColorsBarber.dark.textColor}
-              />
-            }
+            icon={<Icon name={error ? "close" : "check"} size={32} />}
             title={error || message}
             buttonText={localization.OK.label}
           />
         )}
-      </WrapperAuth>
+      </Screen>
     );
   }
+  return null;
 };
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#0A0B0E",
-  },
 
-  btnFooter: {
-    marginVertical: 0,
-  },
-
-  imageContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-    alignContent: "center",
-  },
-
-  resendText: {
-    color: "#00AEEF",
-    fontSize: 16,
-    fontFamily: "OldStandard-Regular",
-  },
-  timerText: {
-    color: "#999",
-    fontFamily: "OldStandard-Regular",
-    fontSize: 14,
-  },
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-    backgroundColor: "black",
-  },
-  image: {
-    width: 290,
-    height: 290,
-    resizeMode: "contain",
-    backgroundColor: "black",
-  },
-  mainTitle: {
-    fontSize: 22,
-    fontFamily: "OldStandard-Bold",
-    color: ColorsBarber.dark.textColor,
-    marginBottom: 5,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: "OldStandard-Regular",
-    color: ColorsBarber.dark.textColor,
-  },
-});
+const useStyles = makeStyles(() => ({
+  back: { alignSelf: "flex-start", marginTop: 16, marginBottom: 16 },
+  body: { flex: 1 },
+  lead: { marginTop: 8 },
+  submit: { marginTop: 24, marginBottom: 32 },
+}));
 
 export default OtpCodeComponent;

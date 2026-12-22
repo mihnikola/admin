@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getSettingsOptions } from "@/helpers/getSettingsOptions";
 import { router } from 'expo-router';
-import { getInitialsName } from "@/helpers";
 
 const useSettings = () => {
     const { localization } = useLocalization();
 
     const settingsOptions = getSettingsOptions(localization);
     const { logoutFirebase, isLoading, fetchUserData, userData } = useAuth();
-    const [isImageLoading, setIsImageLoading] = useState(!!userData?.image);
     const [isLogout, setIsLogout] = useState(false);
 
     const handlePress = (route) => {
@@ -34,11 +32,7 @@ const useSettings = () => {
         });
     };
 
-    const initials = getInitialsName(userData?.name);
-
-
-    return { isLogout, settingsOptions, fetchUserData, initials, localization, editProfileBarber, logoutConfirmHandler, logoutCancelHandler, handlePress, isLoading, userData, setIsImageLoading };
-
+    return { isLogout, settingsOptions, fetchUserData, localization, editProfileBarber, logoutConfirmHandler, logoutCancelHandler, handlePress, isLoading, userData };
 }
 
 export default useSettings;

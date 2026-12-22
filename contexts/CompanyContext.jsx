@@ -2,7 +2,7 @@ import { get } from "@/api/apiService";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useLocalization } from "./LocalizationContext";
 
-const CompanyContext = createContext(null);
+const CompanyContext = createContext(/** @type {any} */ (null));
 export const useCompany = () => {
     return useContext(CompanyContext);
 };

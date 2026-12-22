@@ -1,194 +1,88 @@
-import { ColorsBarber } from "@/constants/Colors";
-import SharedBackButton from "@/shared-components/SharedBackButton";
 import { router, useLocalSearchParams } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SharedButton } from "@/shared-components/SharedButton";
+import { useRef, useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Button, PhoneField, Screen, StepHeader, TextField } from "@/components/ui";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import SharedCoverImage from "@/shared-components/SharedCoverImage";
+import { makeStyles } from "@/theme";
 import useEmail from "../login/hooks/useEmail";
-import { SharedInput } from "@/shared-components/SharedInput";
 import usePhoneNumber from "../login/hooks/usePhoneNumber";
 
+/** Nova rezervacija 1/3 (Admin09/10): client data. */
 function AddReservation() {
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const [reservationName, setReservationName] = useState("");
-
-
   const { email, emailError, handleEmailChange, emailInputRef } = useEmail();
   const { date } = useLocalSearchParams();
-  const passwordLayout = useRef(0);
-  const phoneNumberRef = useRef();
-  const phoneNumberLayout = useRef();
-  const {
-    phoneNumber,
-    handlePhoneNumberChange,
-    errorPhoneNumber,
-  } = usePhoneNumber();
+  const phoneNumberRef = useRef(null);
+  const { phoneNumber, handlePhoneNumberChange, errorPhoneNumber } = usePhoneNumber();
 
-
-  const submitHandler = async () => {
-
+  const submitHandler = () => {
     router.push({
-      pathname: "addServiceItem",
-      params: {
-        name: reservationName,
-        email,
-        phoneNumber,
-        date,
-      },
+      pathname: "/(add_reservation)/addServiceItem",
+      params: { name: reservationName, email, phoneNumber, date },
     });
   };
 
-
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: ColorsBarber.dark.background,
-        justifyContent: "space-between",
-        paddingBottom: 50,
-      }}
-    >
-      <ScrollView>
-        <SharedBackButton
-          onPress={router.back}
-          styleBtn={{ marginLeft: 10, marginTop: 20 }}
+    <Screen mode="keyboard">
+      <View style={s.head}>
+        <StepHeader
+          step={1}
+          total={3}
+          stepLabel={localization.ADDRESERVATION.step(1, 3)}
+          title={localization.USER.add}
         />
-        <SharedCoverImage />
-        <View style={styles.captureContainer}>
-          <Text style={styles.capture}>{localization.USER.add}</Text>
-        </View>
-        <View style={{ padding: 20, gap: 10, paddingBottom: 20 }}>
-          <SharedInput
-            label={localization.USER.nameLabel}
-            value={reservationName}
-            onChangeText={setReservationName}
-            placeholder={localization.USER.name}
-            onSubmitEditing={() => emailInputRef.current.focus()}
-            autoCapitalize="none"
-            style={styles.input}
-            returnKeyType="next"
-          />
-          <View
-            onLayout={(e) => {
-              passwordLayout.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <SharedInput
-              label="Email"
-              value={email}
-              onChangeText={handleEmailChange}
-              placeholder={localization.EMAIL.placeholder}
-              onSubmitEditing={() => phoneNumberRef.current.focus()}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              style={styles.input}
-              ref={emailInputRef}
-              error={emailError}
-              returnKeyType="next"
-            />
-          </View>
-          <View
-            onLayout={(e) => {
-              phoneNumberLayout.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <SharedInput
-              label={localization.USER.phoneNumber}
-              value={phoneNumber}
-              placeholderTextColor={ColorsBarber.dark.inActiveTextColor}
-              onChangeText={handlePhoneNumberChange}
-              placeholder={localization.BARBERS.phoneNumber}
-              keyboardType="phone-pad"
-              dataDetectorTypes="phoneNumber"
-              style={styles.input}
-              error={errorPhoneNumber}
-              ref={phoneNumberRef}
-            />
-          </View>
-        </View>
-        <View style={{ paddingTop: 80, paddingHorizontal: 20 }}>
-          <SharedButton
-            text={localization.DATE.continue}
-            onPress={submitHandler}
-            disabled={errorPhoneNumber?.length > 0 || emailError?.length > 0 || reservationName?.length === 0}
-          />
-        </View>
+      </View>
+      <ScrollView contentContainerStyle={s.form} keyboardShouldPersistTaps="handled">
+        <TextField
+          label={localization.USER.nameLabel}
+          value={reservationName}
+          onChangeText={setReservationName}
+          placeholder={localization.USER.name}
+          onSubmitEditing={() => emailInputRef.current?.focus()}
+          returnKeyType="next"
+        />
+        <TextField
+          label={localization.USER.email}
+          value={email}
+          onChangeText={handleEmailChange}
+          placeholder={localization.EMAIL.placeholder}
+          onSubmitEditing={() => phoneNumberRef.current?.focus()}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          ref={emailInputRef}
+          error={emailError}
+          returnKeyType="next"
+        />
+        <TextField
+          label={localization.USER.phoneNumber}
+          value={phoneNumber}
+          onChangeText={handlePhoneNumberChange}
+          placeholder={localization.BARBERS.phoneNumber}
+          keyboardType="phone-pad"
+          error={errorPhoneNumber}
+          ref={phoneNumberRef}
+        />
       </ScrollView>
-    </View>
+      <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+        <Button
+          title={localization.DATE.continue}
+          onPress={submitHandler}
+          disabled={errorPhoneNumber?.length > 0 || emailError?.length > 0 || reservationName?.length === 0}
+        />
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    gap: 5,
-    flexWrap: "wrap",
-    justifyContent: "space-around",
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  input: {
-    backgroundColor: "white",
-    color: ColorsBarber.dark.item,
-    padding: 15,
-    borderRadius: 8,
-    fontSize: 16,
-    borderWidth: 2,
-    borderColor: ColorsBarber.dark.item,
-    fontFamily: "OldStandard-Bold",
-  },
-  textInput: {
-    marginTop: 10,
-    minHeight: 100,
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    fontSize: 14,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Regular",
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.textColor,
-  },
-  text: {
-    fontFamily: "OldStandard-Regular",
-    color: ColorsBarber.dark.textColor,
-  },
-  captureContainer: {
-    position: "absolute",
-    flexDirection: "row",
-    alignItems: "flex-end",
-    height: 200,
-    paddingLeft: 20,
-  },
-  capture: {
-    fontSize: 32,
-    color: ColorsBarber.dark.textColor,
-    fontWeight: "500",
-    fontFamily: "OldStandard-Bold",
-  },
-
-  content: {
-    width: 80,
-    height: 50,
-    justifyContent: "center",
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    alignItems: "center",
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  selectedTime: {
-    color: ColorsBarber.dark.textColor,
-  },
-  selectedContent: {
-    backgroundColor: ColorsBarber.dark.item,
-  },
-  time: {
-    fontSize: 16,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    borderColor: "#ffffff",
-  },
-});
+const useStyles = makeStyles(() => ({
+  head: { paddingHorizontal: 16, paddingTop: 8 },
+  form: { padding: 16, gap: 12 },
+  foot: { paddingHorizontal: 16, paddingTop: 8 },
+}));
 
 export default AddReservation;

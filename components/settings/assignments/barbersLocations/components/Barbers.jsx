@@ -1,25 +1,18 @@
-import { FontAwesome, FontAwesome6, MaterialIcons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import useLocationBarber from "./../hooks/useLocationBarber";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
 import { router, useLocalSearchParams } from "expo-router";
-import BarberItem from "./BarberItem";
-import SharedButtonApproved from "@/shared-components/SharedButtonApproved";
-import { SharedLoader } from "@/shared-components/SharedLoader";
-import withKeyboardAvoid from "@/wrapper/WrapperKeyboard";
-import SearchInputComponent from "@/components/settings/sharedComponents/SearchInputComponent";
-import { ColorsBarber } from "@/constants/Colors";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { useEffect, useState } from "react";
+import { FlatList, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SubHeader } from "@/components/admin";
+import { Button, ConfirmDialog, Icon, MessageDialog, Screen, SkeletonList } from "@/components/ui";
+import SearchInputComponent from "@/components/settings/sharedComponents/SearchInputComponent";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import useLocationBarber from "./../hooks/useLocationBarber";
+import BarberItem from "./BarberItem";
+
+/** Tim na lokaciji (Admin29): pick who works at this location. */
 const Barbers = () => {
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const { id, address, isEdit } = useLocalSearchParams();
 
@@ -71,12 +64,8 @@ const Barbers = () => {
     }
   }, [locationBarbersData]);
 
-  const [isError, setIsError] = useState(null);
   const [notificationQuestion, setNotificationQuestion] = useState(null);
 
-  const cancelHandler = () => {
-    setIsError(null);
-  };
 
   useEffect(() => {
     if (id) {
@@ -110,214 +99,59 @@ const Barbers = () => {
   );
 
 
-  if (isLoading === "getBarbers") {
-    return <SharedLoader isOpen={isLoading === "getBarbers"} />;
-  }
   return (
-    <View style={styles.container}>
-      <View style={styles.headerComponent}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity hitSlop={20} onPress={router.back}>
-            <MaterialIcons
-              name="arrow-back"
-              size={25}
-              color={ColorsBarber.dark.textColor}
-            />
-          </TouchableOpacity>
-
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.pageTitleHeader}>
-              {localization.BARBERS.listBarbers}
-            </Text>
-            <Text style={styles.addressHeader}>{itemData.address}</Text>
-          </View>
-        </View>
+    <Screen mode="keyboard">
+      <SubHeader title={itemData.address || localization.BARBERS.listBarbers} />
+      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+        <SearchInputComponent search={search} setSearch={setSearch} />
       </View>
-
-      <View style={{ flex: 1, paddingHorizontal: 12 }}>
-        <View style={styles.searchInputContainer}>
-          <SearchInputComponent search={search} setSearch={setSearch} />
-        </View>
+      {isLoading === "getBarbers" ? (
+        <SkeletonList count={5} />
+      ) : (
         <FlatList
           data={filteredBarbers}
-          keyExtractor={(item) => item._id}
-          renderItem={({ item }) => (
-            <BarberItem item={item} toggleBarber={toggleBarber} />
-          )}
+          keyExtractor={(item) => String(item._id)}
+          renderItem={({ item }) => <BarberItem item={item} toggleBarber={toggleBarber} />}
+          contentContainerStyle={{ paddingBottom: 16 }}
+          keyboardShouldPersistTaps="handled"
         />
-      </View>
-      <View style={{ paddingHorizontal: 16 }}>
-        {!isEdit &&
-          <SharedButtonApproved
+      )}
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 + insets.bottom }}>
+        {!isEdit ? (
+          <Button
+            variant={disabledBtn ? "secondary" : "primary"}
             onPress={disabledBtn ? skipHandler : () => submitChanges(id)}
             loading={isLoading === "post"}
-            text={disabledBtn ? localization.CATEGORY.skip : localization.SERVICES.saveChanges}
+            title={disabledBtn ? localization.CATEGORY.skip : localization.SERVICES.saveChanges}
             disabled={initialNumber?.length > 0 && filterResult?.length === 0}
           />
-        }
-        {isEdit &&
-          <SharedButtonApproved
+        ) : (
+          <Button
             onPress={() => submitChanges(id)}
             loading={isLoading === "post"}
-            text={localization.SERVICES.saveChanges}
+            title={localization.SERVICES.saveChanges}
             disabled={disabledBtn || filterResult?.length === 0}
           />
-        }
+        )}
       </View>
-
-
-
-
-      {notificationQuestion?.length > 0 &&
-        <SharedQuestion
-          isOpen={notificationQuestion?.length > 0}
-          danger
-          icon={
-            <FontAwesome6
-              name="triangle-exclamation"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={cancelQuestionHandler}
-          onLogOut={nextQuestionHandler}
-          buttonTextYes={localization.SETTINGS.LOCATIONSBARBERS.yes}
-          buttonTextNo={localization.SETTINGS.LOCATIONSBARBERS.no}
-          title={notificationQuestion}
-        />}
-
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmSubmit}
-          onConfirm={confirmSubmit}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {isError?.length > 0 && (
-        <SharedMessage
-          isOpen={isError?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={cancelHandler}
-          onConfirm={cancelHandler}
-          buttonText="Ok"
-          title={isError}
-        />
-      )}
-    </View>
+      <ConfirmDialog
+        isOpen={notificationQuestion?.length > 0}
+        onClose={cancelQuestionHandler}
+        onConfirm={nextQuestionHandler}
+        title={notificationQuestion}
+        confirmText={localization.SETTINGS.LOCATIONSBARBERS.yes}
+        cancelText={localization.SETTINGS.LOCATIONSBARBERS.no}
+        destructive
+      />
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={confirmSubmit}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+    </Screen>
   );
 };
 
-const styles = StyleSheet.create({
-  headerComponent: {
-    paddingTop: 25,
-    paddingBottom: 15,
-    paddingHorizontal: 8,
-    backgroundColor: ColorsBarber.dark.background,
-    borderBottomWidth: 1,
-    borderColor: "#1A1A1A",
-  },
-  searchInputContainer: {
-    marginVertical: 5,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  headerTextContainer: {
-    flex: 1,
-    marginLeft: 10,
-    justifyContent: "center",
-  },
-  pageTitleHeader: {
-    fontSize: 20,
-    fontFamily: "OldStandard-Bold",
-    color: ColorsBarber.dark.textColor,
-    letterSpacing: 0.5,
-  },
-  addressHeader: {
-    color: ColorsBarber.dark.inActiveTextColor,
-    fontSize: 16,
-    marginTop: 2,
-    fontFamily: "OldStandard-Bold"
-  },
-
-  loadingContainer: {
-    paddingTop: 40,
-  },
-
-  itemContent: {
-    alignItems: "baseline",
-    justifyContent: "flex-start",
-    paddingHorizontal: 10,
-    backgroundColor: ColorsBarber.dark.item,
-    flexDirection: "row",
-    gap: 10,
-  },
-
-  addressBarbers: {
-    color: "#fff",
-    fontSize: 17,
-    alignItems: "center",
-    alignSelf: "flex-start",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  container: {
-    flex: 1,
-    margin: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 10,
-  },
-  address: {
-    marginHorizontal: 2,
-    fontSize: 15,
-    marginBottom: 10,
-    alignItems: "center",
-    justifyContent: "space-between",
-    color: ColorsBarber.dark.textColor,
-  },
-
-  input: {
-    backgroundColor: "#1e1e1e",
-    color: "#fff",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 8,
-  },
-  button: {
-    backgroundColor: "rgb(0, 0, 0)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-    marginTop: 20,
-  },
-
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-});
-
-export default withKeyboardAvoid(Barbers);
+export default Barbers;

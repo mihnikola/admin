@@ -1,23 +1,24 @@
-import { ColorsBarber } from "@/constants/Colors";
-import SharedBackButton from "@/shared-components/SharedBackButton";
 import { router, useLocalSearchParams } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import SharedCoverImage from "@/shared-components/SharedCoverImage";
-import ServiceItem from "../settings/assignments/barbersServices/components/ServiceItem";
-import Loader from "@/shared-components/Loader";
-import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import { useEffect } from "react";
+import { FlatList, View } from "react-native";
 
+import { EmptyState, Loader, Screen, StepHeader } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import { makeStyles } from "@/theme";
+import ServiceItem from "../settings/assignments/barbersServices/components/ServiceItem";
+
+/** Nova rezervacija 2/3 (Admin11): pick a service. */
 function ChooseServiceItem() {
+  const s = useStyles();
   const { localization } = useLocalization();
   const { getServices, getServiceData, isLoading } = useServiceCategory();
-  
   const { date, name, phoneNumber, email } = useLocalSearchParams();
-  const submitHandler = async (item) => {
+
+  const submitHandler = (item) => {
     const { id, price, name: nameValue, duration, image } = item;
     router.push({
-      pathname: "confirmReservation",
+      pathname: "/(add_reservation)/confirmReservation",
       params: {
         name,
         email,
@@ -32,113 +33,40 @@ function ChooseServiceItem() {
       },
     });
   };
-  useEffect(() => {
-    if (date) {
 
-      getServices(date);
-    }
+  useEffect(() => {
+    if (date) getServices(date);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: ColorsBarber.dark.background,
-        justifyContent: "space-between",
-      }}
-    >
-      <SharedBackButton
-        onPress={router.back}
-        styleBtn={{ marginLeft: 10, marginTop: 20 }}
-      />
-      <SharedCoverImage />
-      <View style={styles.captureContainer}>
-        <Text style={styles.capture}>
-          {localization.SERVICES.chooseService}
-        </Text>
+    <Screen>
+      <View style={s.head}>
+        <StepHeader
+          step={2}
+          total={3}
+          stepLabel={localization.ADDRESERVATION.step(2, 3)}
+          title={localization.SERVICES.chooseService}
+        />
       </View>
-      {isLoading === "get" && <Loader />}
-      {isLoading !== "get" && (
-        <View style={styles.display}>
-          <FlatList
-            data={getServiceData}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <ServiceItem
-                item={item}
-                toggleService={() => submitHandler(item)}
-              />
-            )}
-            contentContainerStyle={{ paddingBottom: 20 }} // Obezbeđuje da se poslednji item lepo vidi iznad dugmeta
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
+      {isLoading === "get" ? (
+        <Loader />
+      ) : (
+        <FlatList
+          data={getServiceData}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => <ServiceItem item={item} toggleService={() => submitHandler(item)} />}
+          contentContainerStyle={s.list}
+          ListEmptyComponent={<EmptyState icon="scissors" title={localization.SERVICES.notFound} />}
+        />
       )}
-
-      {/* {chooseOne && (
-        <View style={{ paddingHorizontal: 20, paddingBottom: 20 }}>
-          <SharedButton text="Nastavi" onPress={submitHandler} />
-        </View>
-      )} */}
-    </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  maxHeight: {
-    maxHeight: 500,
-  },
-  display: {
-    flex: 1,
-    paddingHorizontal: 20,
-    marginVertical: 20,
-  },
-  container: {
-    flexDirection: "row",
-    gap: 5,
-    flexWrap: "wrap",
-    justifyContent: "space-around",
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  input: {
-    backgroundColor: "white",
-    color: ColorsBarber.dark.item,
-    padding: 15,
-    borderRadius: 8,
-    fontSize: 16,
-    borderWidth: 2,
-    borderColor: ColorsBarber.dark.item,
-    fontFamily: "OldStandard-Bold", // Ključ iz useFonts
-  },
-  textInput: {
-    marginTop: 10,
-    minHeight: 100,
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    fontSize: 14,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Regular",
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.textColor,
-  },
-  text: {
-    fontFamily: "OldStandard-Regular",
-    color: ColorsBarber.dark.textColor,
-  },
-  captureContainer: {
-    position: "absolute",
-    flexDirection: "row",
-    alignItems: "flex-end",
-    height: 200,
-    paddingLeft: 20,
-  },
-  capture: {
-    fontSize: 32,
-    color: ColorsBarber.dark.textColor,
-    fontWeight: "500",
-    fontFamily: "OldStandard-Bold",
-  },
-});
+const useStyles = makeStyles(() => ({
+  head: { paddingHorizontal: 16, paddingTop: 8 },
+  list: { paddingVertical: 8, paddingBottom: 24 },
+}));
 
 export default ChooseServiceItem;

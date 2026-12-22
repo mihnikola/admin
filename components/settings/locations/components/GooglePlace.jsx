@@ -1,17 +1,10 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-  Keyboard,
-} from "react-native";
+import { useEffect, useState } from "react";
+import { Keyboard, View } from "react-native";
 import Constants from "expo-constants";
 import { useLocalization } from "./../../../../contexts/LocalizationContext";
 import { useCompany } from "@/contexts/CompanyContext";
 import SearchInputComponent from "../../sharedComponents/SearchInputComponent";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { Icon, ListGroup, ListRow, SkeletonRow } from "@/components/ui";
 
 const apiKey = Constants.expoConfig.extra.API_KEY_MAP;
 
@@ -121,54 +114,24 @@ export default function GooglePlace({ onSelect }) {
   }, [query]);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.searchInputContainer}>
-        <SearchInputComponent
-          search={query}
-          setSearch={setQuery}
-          placeholderText={localization.PLACES.search}
-        />
+    <View style={{ gap: 4 }}>
+      <View style={{ paddingHorizontal: 16 }}>
+        <SearchInputComponent search={query} setSearch={setQuery} placeholderText={localization.PLACES.search} />
       </View>
-
-      {loading && <ActivityIndicator size="small" color={ColorsBarber.dark.textColor} />}
-
-     
-      {results.length > 0 && (
-        <View style={styles.list}>
+      {loading && <SkeletonRow leading="none" lines={1} />}
+      {!loading && results.length > 0 && (
+        <ListGroup>
           {results.map((item) => (
-            <TouchableOpacity
+            <ListRow
               key={item.place_id}
-              style={styles.item}
+              icon="locationDot"
+              label={item.description}
               onPress={() => handleSelect(item)}
-            >
-              <Text style={styles.itemText}>{item.description}</Text>
-            </TouchableOpacity>
+              right={<Icon name="arrowRight" size="xs" color="inkMuted" />}
+            />
           ))}
-        </View>
+        </ListGroup>
       )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { zIndex: 1000, position: "relative" },
-  input: {
-    backgroundColor: "#1e1e1e",
-    color: "#fff",
-    padding: 20,
-    borderRadius: 8,
-    fontFamily: "OldStandard-Bold",
-  },
-  searchInputContainer: {
-    marginHorizontal: 0,
-    marginVertical: 0,
-  },
-  list: {
-    maxHeight: 200,
-    backgroundColor: ColorsBarber.dark.item,
-    borderRadius: 8,
-    marginTop: 5,
-  },
-  item: { padding: 10, borderBottomColor: "#444", borderBottomWidth: 1, fontFamily: "OldStandard-Bold", },
-  itemText: { color: ColorsBarber.dark.textColor, fontFamily: "OldStandard-Bold", },
-});

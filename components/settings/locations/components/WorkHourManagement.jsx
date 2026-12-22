@@ -1,24 +1,13 @@
-import { SharedLoader } from "@/shared-components/SharedLoader";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import React, { useEffect, useState } from "react";
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import CustomDropDownPicker from "./CustomDropDownPicker";
-import { FontAwesome } from "@expo/vector-icons";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedQuestion } from "../../../../shared-components/SharedQuestion";
-import TimePickerModal from "../../absence/components/TimePickerModal";
-import SharedButtonRejected from "@/shared-components/SharedButtonRejected";
-import SharedButtonDeactivate from "@/shared-components/SharedButtonDeactivate";
-import SharedButtonActivate from "@/shared-components/SharedButtonActivate";
-import { ColorsBarber } from "@/constants/Colors";
-import SharedButtonApproved from "@/shared-components/SharedButtonApproved";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { useEffect, useState } from "react";
+import { Platform, View } from "react-native";
 
+import { ChoiceSheet, InfoRow, SectionHead } from "@/components/admin";
+import { Button, ConfirmDialog, Icon, ListGroup, MessageDialog, Skeleton } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { makeStyles } from "@/theme";
+import TimePickerModal from "../../absence/components/TimePickerModal";
+
+/** Working hours + slot interval + location actions (Admin27 / DangerZone). Logic unchanged. */
 export default function TimeSettingsScreen({
   checkReservation,
   isLoading,
@@ -34,7 +23,9 @@ export default function TimeSettingsScreen({
   data,
   city,
 }) {
+  const s = useStyles();
   const { localization } = useLocalization();
+  const [showSlots, setShowSlots] = useState(false);
 
   const options = [
     { label: `10 ${localization.SETTINGS.WORKHOURS.minutes}`, value: 10 },
@@ -62,7 +53,6 @@ export default function TimeSettingsScreen({
   const removeHandler = async () => {
     setIsRemove(true);
     const response = await checkReservation(id);
-    console.log("removeHandler", response);
 
     setResponseDataFromServer(response);
   };
@@ -70,7 +60,6 @@ export default function TimeSettingsScreen({
     setIsDeactivate(true);
 
     const response = await checkReservation(id);
-    console.log("deactiveHandler", response);
     setResponseDataFromServer(response);
   };
   const removeCancelHandler = () => {
@@ -168,58 +157,41 @@ export default function TimeSettingsScreen({
   }, [selected, fromTime, toTime, streetName]);
 
   if (isLoading === "get") {
-    return <SharedLoader isOpen={isLoading === "get"} />;
+    return (
+      <View style={{ padding: 16, gap: 12 }}>
+        <Skeleton height={120} radius={16} />
+      </View>
+    );
   }
 
+  const W = localization.SETTINGS.WORKHOURS;
+  const slotOptions = options.map((o) => ({ ...o, _id: String(o.value) }));
+  const slotLabel = options.find((o) => o.value === selected)?.label ?? W.gap;
+
   return (
-    <View style={styles.containerEdit}>
-      <Text style={styles.title}>
-        {localization.SETTINGS.WORKHOURS.capture}
-      </Text>
-      <View style={styles.containerData}>
-        <View style={styles.row}>
-          <FontAwesome
-            name="clock-o"
-            size={24}
-            color={ColorsBarber.dark.textColor}
-          />
+    <View>
+      <SectionHead title={W.capture} />
+      <ListGroup>
+        <InfoRow icon="clock" label={W.from} value={fromTime} placeholder={W.startTimePlaceHolder} onPress={() => setShowFromPicker(true)} />
+        <InfoRow icon="clock" label={W.to} value={toTime} placeholder={W.endTimePlaceHolder} onPress={() => setShowToPicker(true)} />
+        <InfoRow icon="sliders" label={W.subCapture} value={slotLabel} onPress={() => setShowSlots(true)} />
+      </ListGroup>
 
-          <Text style={styles.label}>
-            {localization.SETTINGS.WORKHOURS.from}
-          </Text>
-          <TouchableOpacity
-            onPress={() => setShowFromPicker(true)}
-            style={styles.timeButton}
-          >
-            {fromTime && <Text style={styles.timeText}>{fromTime}</Text>}
-            {!fromTime && (
-              <Text style={styles.timeText}>
-                {localization.SETTINGS.WORKHOURS.startTimePlaceHolder}
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.row}>
-          <FontAwesome
-            name="clock-o"
-            size={24}
-            color={ColorsBarber.dark.textColor}
-          />
-          <Text style={styles.label}>{localization.SETTINGS.WORKHOURS.to}</Text>
-          <TouchableOpacity
-            onPress={() => setShowToPicker(true)}
-            style={styles.timeButton}
-          >
-            {toTime && <Text style={styles.timeText}>{toTime}</Text>}
-            {!toTime && (
-              <Text style={styles.timeText}>
-                {localization.SETTINGS.WORKHOURS.endTimePlaceHolder}
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
+      <View style={s.actions}>
+        <Button loading={isLoading === "addEdit"} disabled={disabledBtn} onPress={submitHandler} title={W.submit} />
       </View>
+
+      {id ? (
+        <View style={s.danger}>
+          {active === 1 && (
+            <Button variant="secondary" onPress={deactiveHandler} loading={isLoading === "deactivate"} title={localization.PLACES.deactivateBtn} />
+          )}
+          {active === 0 && (
+            <Button variant="secondary" onPress={undoHandler} loading={isLoading === "activate"} title={localization.PLACES.undo} />
+          )}
+          <Button variant="danger" onPress={removeHandler} loading={isLoading === "remove"} title={localization.PLACES.deleteBtn} />
+        </View>
+      ) : null}
 
       <TimePickerModal
         visible={showFromPicker}
@@ -243,240 +215,61 @@ export default function TimeSettingsScreen({
         onConfirm={onChangeTo}
         title={localization.PLACES.endWork}
       />
-
-      <Text style={styles.subtitle}>
-        {localization.SETTINGS.WORKHOURS.subCapture}
-      </Text>
-
-      <CustomDropDownPicker
-        options={options}
-        selectedValue={selected}
-        onValueChange={setSelected}
-        placeholder={selected || localization.SETTINGS.WORKHOURS.gap}
+      <ChoiceSheet
+        visible={showSlots}
+        onClose={() => setShowSlots(false)}
+        title={W.subCapture}
+        items={slotOptions}
+        selectedId={String(selected)}
+        getLabel={(o) => o.label}
+        onSelect={(o) => setSelected(o.value)}
+        okText={localization.BUTTONS.ok}
       />
-
-      <View style={{ marginTop: 20, flex: !id ? 0.4 : 1.8, gap: 10 }}>
-        {/* <SharedButton
-          loading={isLoading === "addEdit"}
-          disabled={disabledBtn}
-          onPress={submitHandler}
-          text={localization.SETTINGS.WORKHOURS.submit}
-          margin
-        /> */}
-        <SharedButtonApproved
-          loading={isLoading === "addEdit"}
-          disabled={disabledBtn}
-          onPress={submitHandler}
-          text={localization.SETTINGS.WORKHOURS.submit}
-        />
-        {id && (
-          <SharedButtonRejected
-            onPress={removeHandler}
-            loading={isLoading === "remove"}
-            text={localization.PLACES.deleteBtn}
-          />
-        )}
-        {active === 1 && (
-          <SharedButtonDeactivate
-            onPress={deactiveHandler}
-            loading={isLoading === "deactivate"}
-            text={localization.PLACES.deactivateBtn}
-          />
-        )}
-        {active === 0 && (
-          <SharedButtonActivate
-            onPress={undoHandler}
-            loading={isLoading === "activate"}
-            text={localization.PLACES.undo}
-          />
-        )}
-      </View>
-
-      {isRemove && responseDataFromServer !== 0 && (
-        <SharedQuestion
-          isOpen={isRemove}
-          onClose={removeCancelHandler}
-          onLogOut={() => removeConfirmHandler(id)}
-          icon={
-            <FontAwesome
-              name="question-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={
-            responseDataFromServer === 200
-              ? localization.PLACES.deleteQuestion
-              : localization.PLACES.deleteReservationQuestion
-          }
-          buttonTextYes={localization.PLACES.deleteBtn}
-          buttonTextNo={localization.PLACES.cancel}
-        />
-      )}
-      {isDeactivate && responseDataFromServer !== 0 && (
-        <SharedQuestion
-          isOpen={isDeactivate}
-          onClose={deactivateCancelHandler}
-          onLogOut={() => deactivateConfirmHandler(id)}
-          icon={
-            <FontAwesome
-              name="question-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={
-            responseDataFromServer === 200
-              ? localization.PLACES.deactivateQuestion
-              : localization.PLACES.deactivateReservationQuestion
-          }
-          buttonTextYes={localization.PLACES.deactivateBtn}
-          buttonTextNo={localization.PLACES.cancel}
-        />
-      )}
-      {isUndo && (
-        <SharedQuestion
-          isOpen={isUndo}
-          onClose={undoCancelHandler}
-          onLogOut={() => undoConfirmlHandler(id)}
-          icon={
-            <FontAwesome
-              name="question-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={localization.PLACES.questionActivate}
-          buttonTextYes={localization.PLACES.undo}
-          buttonTextNo={localization.PLACES.cancel}
-        />
-      )}
-      {/* {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          onConfirm={() => setIsMessage(false)}
-          icon={
-            <FontAwesome
-              name={error ? "close" : "check-circle-o"}
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={message}
-          buttonText="Ok"
-        />
-      )} */}
-      {error?.length > 0 && (
-        <SharedMessage
-          isOpen={error?.length > 0}
-          onConfirm={() => setError(null)}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={error}
-          buttonText="Ok"
-        />
-      )}
+      <ConfirmDialog
+        isOpen={isRemove && responseDataFromServer !== 0}
+        onClose={removeCancelHandler}
+        onConfirm={() => removeConfirmHandler(id)}
+        title={responseDataFromServer === 200 ? localization.PLACES.deleteQuestion : localization.PLACES.deleteReservationQuestion}
+        confirmText={localization.PLACES.deleteBtn}
+        cancelText={localization.PLACES.cancel}
+        destructive
+      />
+      <ConfirmDialog
+        isOpen={isDeactivate && responseDataFromServer !== 0}
+        onClose={deactivateCancelHandler}
+        onConfirm={() => deactivateConfirmHandler(id)}
+        title={responseDataFromServer === 200 ? localization.PLACES.deactivateQuestion : localization.PLACES.deactivateReservationQuestion}
+        confirmText={localization.PLACES.deactivateBtn}
+        cancelText={localization.PLACES.cancel}
+        destructive
+      />
+      <ConfirmDialog
+        isOpen={isUndo}
+        onClose={undoCancelHandler}
+        onConfirm={() => undoConfirmlHandler(id)}
+        title={localization.PLACES.questionActivate}
+        confirmText={localization.PLACES.undo}
+        cancelText={localization.PLACES.cancel}
+      />
+      <MessageDialog
+        isOpen={error?.length > 0}
+        onConfirm={() => setError(null)}
+        icon={<Icon name="close" size={48} color="danger" />}
+        title={error}
+        buttonText={localization.BUTTONS.ok}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  containerData: {
-    flex: 1,
+const useStyles = makeStyles((colors) => ({
+  actions: { paddingHorizontal: 16, marginTop: 16 },
+  danger: {
+    marginHorizontal: 16,
+    marginTop: 24,
+    paddingTop: 16,
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
-  container: {
-    flex: 2,
-    backgroundColor: ColorsBarber.dark.background,
-    marginHorizontal: 10,
-  },
-  containerEdit: {
-    flex: 4,
-    marginHorizontal: 12,
-  },
-  buttonText: {
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    fontSize: 18,
-  },
-  title: {
-    fontSize: 22,
-    fontFamily: "OldStandard-Bold",
-    marginBottom: 10,
-    textAlign: "center",
-    color: ColorsBarber.dark.textColor,
-  },
-  subtitle: {
-    fontSize: 18,
-    fontFamily: "OldStandard-Bold",
-    textAlign: "center",
-    color: ColorsBarber.dark.textColor,
-    marginVertical: 15,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 20,
-    gap: 10,
-  },
-  label: {
-    fontSize: 18,
-    flex: 1,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-  },
-  timeButton: {
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    borderRadius: 8,
-    paddingVertical: 5,
-    paddingHorizontal: 20,
-    backgroundColor: ColorsBarber.dark.item,
-    fontWeight: "bold",
-    fontFamily: "OldStandard-Bold",
-  },
-  timeText: {
-    fontSize: 18,
-    color: ColorsBarber.dark.textColor,
-    textAlign: "center",
-    fontFamily: "OldStandard-Bold",
-  },
-
-  selectedText: {
-    marginTop: 20,
-    fontSize: 18,
-    textAlign: "center",
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-  },
-  buttonRmv: {
-    backgroundColor: "rgb(129, 29, 29)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-  },
-  buttonDeactive: {
-    backgroundColor: "rgb(179, 172, 172)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-    fontFamily: "OldStandard-Bold",
-  },
-  buttonUndo: {
-    backgroundColor: "rgb(148, 148, 148)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-    fontFamily: "OldStandard-Bold",
-  },
-});
+}));

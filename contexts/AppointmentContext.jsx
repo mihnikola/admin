@@ -9,7 +9,7 @@ import { addMinutesToTime, convertNameAndDate } from "@/helpers";
 import useRequirements from "@/components/home/hooks/useRequirements";
 import { convertTimeHandler } from "../helpers";
 
-const AppointmentContext = createContext(null);
+const AppointmentContext = createContext(/** @type {any} */ (null));
 export const useAppointment = () => {
   return useContext(AppointmentContext);
 };

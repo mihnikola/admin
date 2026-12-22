@@ -1,46 +1,25 @@
-import {
-  Feather,
-  FontAwesome,
-  Ionicons,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import useBarbers from "../hooks/useBarbers";
-import Loader from "../../../../shared-components/Loader";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
-import { SharedLoader } from "@/shared-components/SharedLoader";
-import { useCompany } from "@/contexts/CompanyContext";
-import SharedCoverImage from "@/shared-components/SharedCoverImage";
 import { router, useLocalSearchParams } from "expo-router";
-import ImageCompress from "../../sharedComponents/ImageCompress";
-import BarbersSeniority from "./BarbersSeniority";
-import BarbersInput from "./BarbersInput";
-import BarberChangePassword from "./BarberChangePassword";
-import BarberSeniorityComponent from "./BarbersSeniorityInput";
-import BarberServicesListInput from "./BarberServicesListInput";
-import BarbersStatusCheck from "./BarbersStatusCheck";
-import BarbersStatuses from "./BarbersStatuses";
-import SharedButtonApproved from "@/shared-components/SharedButtonApproved";
-import SharedButtonRejected from "@/shared-components/SharedButtonRejected";
+import { useEffect, useRef, useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { InfoRow, SubHeader } from "@/components/admin";
+import { Button, Card, Icon, MessageDialog, Screen, Skeleton } from "@/components/ui";
 import useEmail from "@/components/login/hooks/useEmail";
 import usePassword from "@/components/login/hooks/usePassword";
 import usePhoneNumber from "@/components/login/hooks/usePhoneNumber";
-import { SharedInput } from "@/shared-components/SharedInput";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { ColorsBarber } from "@/constants/Colors";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { makeStyles } from "@/theme";
+import ImageCompress from "../../sharedComponents/ImageCompress";
+import useBarbers from "../hooks/useBarbers";
+import BarbersInput from "./BarbersInput";
+import BarbersSeniority from "./BarbersSeniority";
+import BarbersStatuses from "./BarbersStatuses";
 
+/** Član tima forma (Admin23) — also "edit my profile" (changeProfile=1). Logic unchanged. */
 export default function BarbersAdd() {
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
   const params = useLocalSearchParams();
   const { id, changeProfile } = params;
@@ -124,8 +103,6 @@ export default function BarbersAdd() {
     setEditingId(null);
     setChangedImg(null);
   };
-  // console.log("barberData image",barberData?.image);
-  // console.log("changedImg",changedImg);
   const validationData = () => {
     if (
       barberData?.id === editingId &&
@@ -225,332 +202,122 @@ export default function BarbersAdd() {
     setStatusChecking(true);
   };
 
-  if (modalVisible && !isLoading) {
-    return (
+  const statusLabel = localization.code === "sr" ? selectedStatus?.name?.nameLocal : selectedStatus?.name?.nameEn;
+
+  return (
+    <Screen mode="keyboard">
+      {/* saved name, not the field being typed: the title changes only after saving */}
+      <SubHeader title={editingId ? barberData?.name || localization.BARBERS.saveChanges : localization.BARBERS.submitAdd} />
+      {isLoading === "getBarber" ? (
+        <View style={s.skel}>
+          <Skeleton width={120} height={120} radius={16} style={{ alignSelf: "center" }} />
+          <Skeleton height={56} radius={8} />
+          <Skeleton height={56} radius={8} />
+          <Skeleton height={56} radius={8} />
+        </View>
+      ) : (
+        <ScrollView ref={scrollRef} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+          {changedImg !== undefined && (
+            <ImageCompress handlePickImage={selectedImgHandler} imageValue={changedImg} setImageValue={setChangedImg} />
+          )}
+          <Card style={s.form}>
+            <BarbersInput
+              autoFocus={!id}
+              icon="user"
+              label={localization.BARBERS.name}
+              value={name}
+              onChangeText={setName}
+              onSubmitEditing={() => emailInputRef.current.focus()}
+              ref={refName}
+              returnKeyType="next"
+            />
+            <View onLayout={(e) => { emailLayoutY.current = e.nativeEvent.layout.y; }}>
+              <BarbersInput
+                icon="at"
+                label={localization.BARBERS.email}
+                value={email}
+                autoCapitalize="none"
+                onChangeText={handleEmailChange}
+                keyboardType="email-address"
+                error={emailError}
+                returnKeyType="next"
+                ref={emailInputRef}
+                onSubmitEditing={() => phoneNumberInputRef.current?.focus()}
+              />
+            </View>
+            <View onLayout={(e) => { phoneNumberLayoutY.current = e.nativeEvent.layout.y; }}>
+              <BarbersInput
+                icon="phone"
+                label={localization.BARBERS.phoneNumber}
+                value={phoneNumber}
+                onChangeText={handlePhoneNumberChange}
+                keyboardType="phone-pad"
+                ref={phoneNumberInputRef}
+                error={errorPhoneNumber}
+                dataDetectorTypes="phoneNumber"
+                placeholder="6x xxx xxxx"
+              />
+            </View>
+            <InfoRow icon="check" label={localization.BARBERS.status} value={statusLabel} placeholder="—" onPress={modalStatusHandler} />
+            <InfoRow icon="trophy" label={localization.BARBERS.seniority} value={selected?.title} placeholder="—" onPress={modalHandler} />
+            {id ? (
+              <InfoRow icon="scissors" label={localization.BARBERS.addServices} onPress={() => navigateToService(barberData)} />
+            ) : null}
+            {changeProfile === "1" ? (
+              <InfoRow icon="eye" label={localization.BARBERS.changePassword} onPress={changePasswordHandler} />
+            ) : null}
+          </Card>
+        </ScrollView>
+      )}
+      {isLoading !== "getBarber" && (
+        <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+          <Button
+            onPress={addBarber}
+            loading={isLoading === "addEdit"}
+            title={editingId ? localization.BARBERS.saveChanges : localization.BARBERS.submitAdd}
+            disabled={emailError?.length > 0 || errorPhoneNumber?.length > 0 || passwordError?.length > 0 || validationData()}
+          />
+          {editingId && changeProfile !== "1" ? (
+            <Button variant="danger" onPress={() => removeQuestion(id)} loading={isLoading === "remove"} title={localization.BARBERS.removeBtn} />
+          ) : null}
+        </View>
+      )}
+
       <BarbersSeniority
         seniorityData={seniorityData}
-        modalVisible={modalVisible}
+        modalVisible={modalVisible && !isLoading}
         setModalVisible={setModalVisible}
         selected={selected}
         handleLocationSelect={handleLocationSelect}
       />
-    );
-  }
-  if (statusChecking && !isLoading) {
-    return (
       <BarbersStatuses
         statuses={statuses}
-        modalVisible={statusChecking}
+        modalVisible={statusChecking && !isLoading}
         setModalVisible={setStatusChecking}
         selected={selectedStatus}
         handleStatusSelect={handleStatusNotificationSelect}
       />
-    );
-  }
-
-  return (
-    <View style={styles.container}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 30,
-          marginHorizontal: 15,
-        }}
-      >
-        <View>
-          <SharedBackButton onPress={router.back} absolutePosition={false} />
-        </View>
-      
-      </View>
-      <ScrollView
-        ref={scrollRef}
-        keyboardDismissMode="interactive"
-        style={styles.safeArea}
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingBottom: 20,
-          marginHorizontal: 12,
-        }}
-        keyboardShouldPersistTaps="handled"
-      >
-
-        {isLoading === "getBarber" && <Loader />}
-
-        {isLoading !== "getBarber" && (
-          <View style={{ flex: 1 }}>
-            {changedImg !== undefined && (
-              <View style={styles.containerImage}>
-                <ImageCompress
-                  handlePickImage={selectedImgHandler}
-                  imageValue={changedImg}
-                  setImageValue={setChangedImg}
-                />
-              </View>
-            )}
-            <View style={{ flex: 3, marginTop: 20 }}>
-              <BarbersInput
-                autoFocus
-                icon="user"
-                label={localization.BARBERS.name}
-                value={name}
-                onChangeText={setName}
-                onSubmitEditing={() => emailInputRef.current.focus()}
-                ref={refName}
-                returnKeyType="next"
-              />
-
-              <View
-                onLayout={(e) => {
-                  emailLayoutY.current = e.nativeEvent.layout.y;
-                }}
-              >
-                <BarbersInput
-                  icon="at"
-                  label={localization.BARBERS.email}
-                  value={email}
-                  autoCapitalize="none"
-                  onChangeText={handleEmailChange}
-                  keyboardType="email-address"
-                  error={emailError}
-                  returnKeyType="next"
-                  ref={emailInputRef}
-                  onSubmitEditing={() => {
-                    phoneNumberInputRef.current?.focus();
-                    scrollRef.current?.scrollTo({
-                      y: emailLayoutY.current - 20,
-                      animated: true,
-                    });
-                  }}
-                />
-              </View>
-              {emailError?.length > 0 ? (
-                <View style={{ paddingBottom: 10 }}>
-                  <Text style={styles.errorText}>{emailError}</Text>
-                </View>
-              ) : null}
-
-              <View
-                onLayout={(e) => {
-                  phoneNumberLayoutY.current = e.nativeEvent.layout.y;
-                }}
-              >
-                <BarbersInput
-                  icon="phone"
-                  label={localization.BARBERS.phoneNumber}
-                  value={phoneNumber}
-                  onChangeText={handlePhoneNumberChange}
-                  keyboardType="phone-pad"
-                  ref={phoneNumberInputRef}
-                  error={errorPhoneNumber}
-                  dataDetectorTypes="phoneNumber"
-                  placeholder="6x xxx xxxx"
-                />
-              </View>
-              {errorPhoneNumber?.length > 0 ? (
-                <View style={{ paddingBottom: 10 }}>
-                  <Text style={styles.errorText}>{errorPhoneNumber}</Text>
-                </View>
-              ) : null}
-              <BarbersStatusCheck
-                modalHandler={modalStatusHandler}
-                label={localization.BARBERS.status}
-                selected={
-                  localization.code === "sr"
-                    ? selectedStatus?.name?.nameLocal
-                    : selectedStatus?.name?.nameEn
-                }
-              />
-              <BarberSeniorityComponent
-                modalHandler={modalHandler}
-                label={localization.BARBERS.seniority}
-                selected={selected?.title}
-              />
-              {id && <BarberServicesListInput onPress={() => navigateToService(barberData)} label={localization.BARBERS.addServices} />}
-
-              {changeProfile === "1" && (
-                <View
-
-                >
-                  <BarberChangePassword
-                    icon="lock"
-                    lock={localization.BARBERS.changePassword}
-                    // label={localization.BARBERS.password}
-                    value={password}
-                    autoCapitalize="none"
-                    onChangeText={handlePasswordChange}
-                    keyboardType="password"
-                    error={passwordError}
-                    returnKeyType="next"
-                    ref={passwordInputRef}
-                    onPress={changePasswordHandler}
-                  />
-                </View>
-              )}
-            </View>
-            <View style={[styles.btnContainer, editingId && styles.btnGap]}>
-              <SharedButtonApproved
-                onPress={addBarber}
-                loading={isLoading === "addEdit"}
-                text={
-                  editingId
-                    ? localization.BARBERS.saveChanges
-                    : localization.BARBERS.submitAdd
-                }
-                disabled={
-                  emailError?.length > 0 ||
-                  errorPhoneNumber?.length > 0 ||
-                  passwordError?.length > 0 ||
-                  validationData()
-                }
-              />
-              {editingId && changeProfile !== "1" && (
-                <SharedButtonRejected
-                  onPress={() => removeQuestion(id)}
-                  loading={isLoading === "remove"}
-                  text={localization.BARBERS.removeBtn}
-                />
-              )}
-            </View>
-          </View>
-        )}
-
-
-
-      </ScrollView>
-
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmMessageHandler}
-          onConfirm={confirmMessageHandler}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {error?.length > 0 && (
-        <SharedMessage
-          isOpen={error?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmErrorMessageHandler}
-          onConfirm={confirmErrorMessageHandler}
-          buttonText="Ok"
-          title={error}
-        />
-      )}
-    </View>
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={confirmMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+      <MessageDialog
+        isOpen={error?.length > 0}
+        icon={<Icon name="close" size={48} color="danger" />}
+        onConfirm={confirmErrorMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={error}
+      />
+    </Screen>
   );
 }
 
-
-const styles = StyleSheet.create({
-  containerPicker: {
-    backgroundColor: "#1e1e1e",
-    borderRadius: 12,
-    marginVertical: 5,
-    padding: 10,
-  },
-  errorText: {
-    color: "red",
-    fontFamily: "OldStandard-Regular",
-  },
-  btnContainer: {marginTop: 20},
-  btnGap: { gap: 10 },
-  buttonRmv: {
-    backgroundColor: "rgb(129, 29, 29)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-  },
-  picker: {
-    height: 60,
-  },
-  editHint: {
-    fontSize: 12,
-    color: "#aaa",
-    padding: 8,
-  },
-
-  containerImage: {
-    alignContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-  },
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 10,
-  },
-  image: {
-    width: 60,
-    height: 60,
-  },
-  subTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#fff",
-    marginTop: 20,
-    marginBottom: 10,
-  },
-  input: {
-    backgroundColor: "#1e1e1e",
-    color: "#fff",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 8,
-  },
-  button: {
-    backgroundColor: "rgb(0, 0, 0)",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    borderColor: "white",
-    borderWidth: 1,
-    marginTop: 5,
-  },
-  cancelButton: {
-    backgroundColor: "#525252",
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  serviceItem: {
-    backgroundColor: "#2a2a2a",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: 20,
-    borderRadius: 8,
-    marginBottom: 10,
-  },
-  serviceText: {
-    color: "#fff",
-    fontSize: 15,
-  },
-  editHint: {
-    fontSize: 12,
-    color: "#aaa",
-    padding: 8,
-  },
-});
+const useStyles = makeStyles(() => ({
+  content: { paddingBottom: 24 },
+  skel: { padding: 16, gap: 12 },
+  form: { padding: 0, overflow: "hidden" },
+  foot: { paddingHorizontal: 16, paddingTop: 8, gap: 8 },
+}));

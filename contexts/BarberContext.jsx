@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react";
 
-const BarbersContext = createContext();
+const BarbersContext = createContext(/** @type {any} */ (null));
 
 export const BarbersProvider = ({ children }) => {
   const [barbersData, setBarbersData] = useState([]);

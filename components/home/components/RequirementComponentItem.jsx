@@ -1,111 +1,64 @@
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { FontAwesome } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
-import DateFormatComponent from "./DateFormatComponent";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { Text, View } from "react-native";
 
+import { DateTile } from "@/components/admin";
+import { Card, Icon, StatusBadge } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { convertTimeHandler } from "@/helpers";
+import { monthShort } from "@/lib/dates";
+import { fonts, makeStyles } from "@/theme";
+import { apiName } from "@/lib/languages";
+
+/** RequestCard (Admin08): date tile, client, service; opens the reservation detail to approve/reject. */
 const RequirementComponentItem = ({ item }) => {
+  const s = useStyles();
   const { localization } = useLocalization();
 
-  const goToScreen = (item) => {
+  const goToScreen = () => {
     router.push({
       pathname: "/(reservation_notification)/",
       params: {
         itemId: item?.id,
         user: item?.user?.name,
         note: item?.description,
-        requirement: true,
+        requirement: "true",
       },
     });
   };
 
-  return (
-    <TouchableOpacity
-      key={item.id}
-      style={styles.eventItem}
-      onPress={() => goToScreen(item)}
-    >
-      <View style={styles.timeBlock}>
-        <DateFormatComponent item={item} />
-      </View>
-      <View style={styles.detailsBlock}>
-        <Text style={styles.eventTitle}>
-          {localization.code === "en" ? item.name.nameEn : item.name.nameLocal}
-          {item?.otherServices?.length > 0 &&
-            " + " + localization.SERVICES.plus}
-        </Text>
-        <Text style={styles.eventUser}>
-          {item.reservation.user
-            ? item.reservation.user
-            : localization.code === "en"
-              ? "unknown user"
-              : "nepoznati korisnik"}
-        </Text>
+  const service =
+    (apiName(item?.name, localization.code)) +
+    (item?.otherServices?.length > 0 ? " + " + localization.SERVICES.plus : "");
 
-        <Text style={styles.eventStatus}>{localization.STATUS.pending}</Text>
+  return (
+    <Card onPress={goToScreen} style={s.card}>
+      <DateTile
+        month={monthShort(item.startTime, localization.code)}
+        day={new Date(item.startTime).getDate()}
+        time={convertTimeHandler(item.startTime)}
+      />
+      <View style={s.body}>
+        <Text style={s.name} numberOfLines={1}>
+          {item?.reservation?.user || localization.HOME.unknownUser}
+        </Text>
+        <Text style={s.meta} numberOfLines={2}>
+          {service}
+        </Text>
+        <View style={s.badge}>
+          <StatusBadge status="pending" label={localization.STATUS.pending} />
+        </View>
       </View>
-      <View style={styles.status}>
-        <FontAwesome
-          size={25}
-          color={ColorsBarber.dark.textColor}
-          name="clock-o"
-        />
-      </View>
-    </TouchableOpacity>
+      <Icon name="chevronRight" size="sm" color="inkMuted" />
+    </Card>
   );
 };
 
-const styles = StyleSheet.create({
-  status: {
-    alignSelf: "baseline",
-  },
-  eventItem: {
-    flexDirection: "row",
-    backgroundColor: ColorsBarber.dark.item,
-    borderRadius: 10,
-    padding: 15,
-    marginVertical: 5,
-    shadowColor: "#262626ff",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-    alignItems: "center",
-  },
-  timeBlock: {
-    marginRight: 15,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRightWidth: 1,
-    borderRightColor: ColorsBarber.dark.textColor,
-    paddingRight: 15,
-  },
-
-  detailsBlock: {
-    flex: 1, // Take remaining space
-  },
-  eventTitle: {
-    fontSize: 16,
-    color: ColorsBarber.dark.textColor,
-
-    fontFamily: "OldStandard-Bold",
-    marginBottom: 5,
-  },
-  eventUser: {
-    fontSize: 14,
-    marginBottom: 5,
-    color: ColorsBarber.dark.textColor,
-
-    fontFamily: "OldStandard-Bold",
-  },
-  eventStatus: {
-    fontSize: 12,
-    fontFamily: "OldStandard-Bold",
-    textTransform: "uppercase",
-    color: ColorsBarber.dark.textColor,
-  },
-});
+const useStyles = makeStyles((colors) => ({
+  card: { flexDirection: "row", alignItems: "center", gap: 12 },
+  body: { flex: 1, minWidth: 0 },
+  name: { fontFamily: fonts.sansSemiBold, fontSize: 16, color: colors.ink },
+  meta: { fontFamily: fonts.sans, fontSize: 13, color: colors.inkMuted, marginTop: 2 },
+  badge: { marginTop: 8 },
+}));
 
 export default RequirementComponentItem;

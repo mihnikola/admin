@@ -1,46 +1,33 @@
-import React from "react";
-import { StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
 
+import { Icon, Pressable } from "@/components/ui";
+import { makeStyles, radii } from "@/theme";
+
+/** Round `ds-fab` with a plus (add item on list screens without a tab bar). */
 export default function FloatingButton({ onPress }) {
+  const s = useStyles();
   const insets = useSafeAreaInsets();
-
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={onPress}
-      style={[
-        styles.fab,
-        {
-          bottom: 20 + insets.bottom,
-        },
-      ]}
-    >
-      <Ionicons name="add" size={26} color={ColorsBarber.dark.textColor} />
-    </TouchableOpacity>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[s.fab, { bottom: 20 + insets.bottom }]}>
+      <Icon name="plus" size={26} color="onPrimary" />
+    </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fab: {
     position: "absolute",
-    right: 20,
+    right: 16,
     width: 56,
     height: 56,
-    borderRadius: 35,
-    borderWidth: 1,
-    borderColor:ColorsBarber.dark.textColor,
-    backgroundColor: ColorsBarber.dark.item,
-    justifyContent: "center",
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
     alignItems: "center",
-    shadowColor: "#ffffff",
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-    zIndex: 100,
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.22,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
-});
+}));

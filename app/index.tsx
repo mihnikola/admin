@@ -1,12 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useRootNavigationState } from "expo-router";
 import React, { useEffect } from "react";
-import { Image, View } from "react-native";
+import { View } from "react-native";
 import {
   setBackgroundMessageHandler,
   getMessaging,
 } from "@react-native-firebase/messaging";
-import { ColorsBarber } from "@/constants/Colors";
+import BrandLogo from "@/components/layout/BrandLogo";
+import { useTheme } from "@/theme";
 
 // Obavezno staviti na sam vrh fajla, van bilo koje komponente
 setBackgroundMessageHandler(getMessaging(), async (remoteMessage) => {
@@ -14,6 +15,7 @@ setBackgroundMessageHandler(getMessaging(), async (remoteMessage) => {
 });
 const SplashScreen = () => {
   const navigationState = useRootNavigationState();
+  const { colors } = useTheme();
 
   useEffect(() => {
     if (!navigationState?.key) return;
@@ -27,18 +29,8 @@ const SplashScreen = () => {
   }, [navigationState]);
 
   return (
-    <View
-      style={{
-        backgroundColor: ColorsBarber.dark.background,
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Image
-        source={require("@/assets/images/admin.png")}
-        style={{ resizeMode: "contain", width: 400 }}
-      />
+    <View style={{ backgroundColor: colors.bg, flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <BrandLogo height={160} />
     </View>
   );
 };

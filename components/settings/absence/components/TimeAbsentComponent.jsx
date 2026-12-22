@@ -1,41 +1,32 @@
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
-import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { Text } from "react-native";
 
+import { Icon, Pressable } from "@/components/ui";
+import { fonts, makeStyles, radii } from "@/theme";
+
+/** Time pill (`ds-pickbtn`): opens the time picker sheet. */
 function TimeAbsentComponent({ setShowFromPicker, time, placeholder }) {
+  const s = usePickStyles();
   return (
-    <TouchableOpacity
-      style={styles.dateButton}
-      onPress={() => setShowFromPicker(true)}
-      activeOpacity={0.7}
-    >
-      <Text style={styles.dateText}>{time || placeholder}</Text>
-    </TouchableOpacity>
+    <Pressable style={s.pick} onPress={() => setShowFromPicker(true)}>
+      <Icon name="clock" size="xs" color="inkMuted" />
+      <Text style={[s.text, !time && s.ph]}>{time || placeholder}</Text>
+    </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  dateButton: {
-    backgroundColor: ColorsBarber.dark.item,
+export const usePickStyles = makeStyles((colors) => ({
+  pick: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: 8,
+    minHeight: 44,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    margin: 10,
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    borderRadius: 15,
-        fontFamily: "OldStandard-Regular",
-
+    borderRadius: radii.sm,
+    borderWidth: 1.5,
+    borderColor: colors.lineStrong,
   },
-
-  dateText: {
-    fontSize: 14,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Regular",
-  },
-});
+  text: { fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink, fontVariant: ["tabular-nums"] },
+  ph: { color: colors.inkFaint, fontFamily: fonts.sans },
+}));
 
 export default TimeAbsentComponent;

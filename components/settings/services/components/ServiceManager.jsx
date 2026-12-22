@@ -1,202 +1,57 @@
-import { FontAwesome } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
-import {
-  FlatList,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import Loader from "../../../../shared-components/Loader";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import FloatingButton from "../../sharedComponents/FloatingButton";
 import { router } from "expo-router";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import SearchInputComponent from "../../sharedComponents/SearchInputComponent";
-import withKeyboardAvoid from "@/wrapper/WrapperKeyboard";
-import { ColorsBarber } from "@/constants/Colors";
+import { useEffect, useState } from "react";
+import { FlatList, View } from "react-native";
+
+import { SubHeader } from "@/components/admin";
+import { EmptyState, Icon, MessageDialog, Screen, SkeletonList } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
-import ServiceManagerItem from './ServiceManagerItem';
+import FloatingButton from "../../sharedComponents/FloatingButton";
+import SearchInputComponent from "../../sharedComponents/SearchInputComponent";
+import ServiceManagerItem from "./ServiceManagerItem";
+
+/** Usluge (Admin19): searchable service list, categories shortcut, add FAB. */
 const ServiceManager = () => {
   const { localization } = useLocalization();
-  const {
-    isLoading,
-    error,
-    isMessage,
-    message,
-    serviceData,
-    confirmHandler,
-    fetchAllServices,
-    startEditing,
-  } = useServiceCategory();
-
-  const [isError, setIsError] = useState(null);
+  const { isLoading, isMessage, message, serviceData, confirmHandler, fetchAllServices, startEditing } =
+    useServiceCategory();
   const [search, setSearch] = useState("");
 
-  const filterServices = serviceData.filter((barber) =>
-    barber.name.toLowerCase().includes(search.toLowerCase()),
-  );
-  const cancelHandler = () => {
-    setIsError(null);
-  };
-
-  const addServiceRouter = () => {
-    router.push("/(tabs)/(03_settings)/addServices");
-  };
+  const filterServices = serviceData.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
 
   useEffect(() => {
     fetchAllServices();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return (
-    <View style={styles.container}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          marginTop: 30,
-          marginLeft: 10,
-          marginBottom: 20,
-        }}
-      >
-        <SharedBackButton onPress={router.back} absolutePosition={false} />
 
-        <Text style={styles.subTitle}>
-          {localization.SERVICES.listServices}
-        </Text>
-      </View>
-      <View style={styles.searchInputContainer}>
+  return (
+    <Screen mode="keyboard">
+      <SubHeader title={localization.SERVICES.listServices} />
+      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <SearchInputComponent search={search} setSearch={setSearch} />
       </View>
-      {isLoading === "get" && <Loader />}
-
-      {isLoading !== "get" && (
+      {isLoading === "get" ? (
+        <SkeletonList count={6} leading="tile" />
+      ) : (
         <FlatList
           data={filterServices}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ServiceManagerItem item={item} startEditing={startEditing} />
-          )}
-          ListEmptyComponent={
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-              <Text style={{ color: ColorsBarber.dark.textColor, fontSize: 20, fontFamily: "OldStandard-Regular" }}>{localization.SERVICES.notFound}</Text>
-            </View>
-          }
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => <ServiceManagerItem item={item} startEditing={startEditing} />}
+          contentContainerStyle={{ paddingBottom: 96, flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={<EmptyState icon="scissors" title={localization.SERVICES.notFound} />}
         />
       )}
-      <FloatingButton onPress={addServiceRouter} />
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={
-            <FontAwesome
-              name="check-circle-o"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={confirmHandler}
-          onConfirm={confirmHandler}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {isError?.length > 0 && (
-        <SharedMessage
-          isOpen={isError?.length > 0}
-          icon={
-            <FontAwesome
-              name="close"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          onClose={cancelHandler}
-          onConfirm={cancelHandler}
-          buttonText="Ok"
-          title={isError}
-        />
-      )}
-    </View>
+      <FloatingButton onPress={() => router.push("/(tabs)/(03_settings)/addServices")} />
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={confirmHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+    </Screen>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-  searchInputContainer: {
-    marginBottom: 10,
-    marginHorizontal: 12,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 10,
-  },
-  image: {
-    width: 75,
-    height: 75,
-  },
-  subTitle: {
-    fontSize: 18,
-    color: ColorsBarber.dark.textColor,
-    textAlign: "center",
-    alignSelf: "center",
-    alignItems: "center",
-    width: "80%",
-    fontFamily: "OldStandard-Bold",
-  },
-  input: {
-    backgroundColor: "#1e1e1e",
-    color: "#fff",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 8,
-    fontFamily: "OldStandard-Bold",
-  },
-
-  cancelButton: {
-    backgroundColor: "#525252",
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  serviceItem: {
-    backgroundColor: ColorsBarber.dark.item,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderWidth: 1,
-    borderColor: ColorsBarber.dark.inActiveTextColor,
-    padding: 20,
-    borderRadius: 8,
-    marginHorizontal: 12,
-    marginBottom: 10,
-  },
-  serviceText: {
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-    fontSize: 15,
-  },
-  serviceTextName: {
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-
-    fontSize: 14,
-    flexWrap: "wrap",
-    flexShrink: 1,
-    maxWidth: 200,
-  },
-  editHint: {
-    fontSize: 12,
-    color: "#aaa",
-    padding: 8,
-  },
-});
-
-export default withKeyboardAvoid(ServiceManager);
+export default ServiceManager;

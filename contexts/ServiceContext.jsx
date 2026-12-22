@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react";
 
-const ServicesContext = createContext();
+const ServicesContext = createContext(/** @type {any} */ (null));
 
 export const ServicesProvider = ({ children }) => {
   const [serviceData, setServicesData] = useState([]);

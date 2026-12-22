@@ -1,88 +1,49 @@
-import { View, Text, StyleSheet, FlatList } from "react-native";
-import useRequirements from "./../hooks/useRequirements";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedLoader } from "@/shared-components/SharedLoader";
-import RequirementComponentItem from "./RequirementComponentItem";
+import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
-import { router, useFocusEffect } from "expo-router";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { ColorsBarber } from "@/constants/Colors";
-export default function RequirementComponent() {
-  const { isLoading, requirements, fetchRequirements } = useRequirements();
+import { FlatList, RefreshControl } from "react-native";
 
+import { PageHead } from "@/components/admin";
+import { EmptyState, Screen, SkeletonList } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import useRequirements from "./../hooks/useRequirements";
+import RequirementComponentItem from "./RequirementComponentItem";
+
+/** Zahtevi (Admin08): pending reservation requests. */
+export default function RequirementComponent() {
+  const { isLoading, requirements, fetchRequirements, error } = useRequirements();
   const { localization } = useLocalization();
 
   useFocusEffect(
     useCallback(() => {
       fetchRequirements();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
 
-  if (isLoading === "fetchRequirements") {
-    return <SharedLoader isOpen={isLoading === "fetchRequirements"} />;
-  }
-  if (requirements.length === 0) {
-    return (
-      <View style={styles.card}>
-        <View>
-          <SharedBackButton
-            onPress={router.back}
-            styleBtn={{ marginTop: 20 }}
-          />
-        </View>
-        <View style={{ marginTop: 100, padding: 50 }}>
-          <Text style={styles.capture}>{localization.APPOINTMENTS.error}</Text>
-        </View>
-      </View>
-    );
-  }
+  const loading = isLoading === "fetchRequirements";
+
   return (
-    <View style={styles.container}>
-      <SharedBackButton onPress={router.back} styleBtn={{ marginTop: 20 }} />
-      <View style={styles.header}>
-        <Text style={styles.subTitle}>
-          {localization.HOME.listRequirements}
-        </Text>
-      </View>
-      <View style={{ flex: 1 }}>
-        {isLoading !== "fetchRequirements" && (
-          <FlatList
-            data={requirements}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <RequirementComponentItem item={item} />}
-          />
-        )}
-      </View>
-    </View>
+    <Screen>
+      <PageHead title={localization.TABS.REQUESTS} sub={localization.HOME.listRequirements} />
+      {loading && requirements.length === 0 ? (
+        <SkeletonList count={4} leading="tile" lines={3} />
+      ) : (
+        <FlatList
+          data={requirements}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => <RequirementComponentItem item={item} />}
+          contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={fetchRequirements} />}
+          ListEmptyComponent={
+            // a failed request used to look like "no requests"
+            error ? (
+              <EmptyState icon="wifiOff" title={error} />
+            ) : (
+              <EmptyState icon="inbox" title={localization.APPOINTMENTS.error} />
+            )
+          }
+        />
+      )}
+    </Screen>
   );
 }
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingVertical: 20,
-    backgroundColor:  ColorsBarber.dark.background,
-    paddingHorizontal: 10
-  },
-  header: {
-    paddingVertical: 20,
-  },
-  subTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color:  ColorsBarber.dark.textColor,
-    textAlign: "center",
-    fontFamily:"OldStandard-Bold"
-  },
-  card: {
-    backgroundColor:  ColorsBarber.dark.background,
-    flex: 1,
-    flexDirection: "column",
-  },
-  capture: {
-    fontSize: 20,
-    textAlign: "center",
-    color:  ColorsBarber.dark.textColor,
-    fontFamily:"OldStandard-Bold"
-    
-  },
-});

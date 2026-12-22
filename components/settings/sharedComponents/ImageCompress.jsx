@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
-import { MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
+import { Image, Text, View } from "react-native";
 import usePickImage from "../../../shared-hooks/usePickImage";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
+import { Icon, Pressable, Skeleton } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { fonts, makeStyles, radii } from "@/theme";
 
 export default function ImageCompress({
   imageValue,
   handlePickImage,
   setImageValue,
 }) {
+  const styles = useStyles();
+  const { localization } = useLocalization();
   const { selectedImageUri, pickImage, uploading, setUploading } =
     usePickImage(imageValue);
 
@@ -54,6 +56,7 @@ export default function ImageCompress({
   if (!isInitialCheckDone && imageValue && !renderedUri) {
     return (
       <View style={styles.container}>
+        <Skeleton width={120} height={120} radius={radii.lg} />
         {/* Nevidljivo učitavanje inicijalne slike */}
         <Image
           source={{ uri: imageValue }}
@@ -87,16 +90,10 @@ export default function ImageCompress({
 
       {/* PRVI SLUČAJ: Prikazuje se TEK kada smo 100% sigurni da slika ne postoji */}
       {!renderedUri && isInitialCheckDone && (
-        <TouchableOpacity
-          onPress={pickImage}
-          disabled={uploading || isPreloading}
-        >
-          <MaterialIcons
-            name="image"
-            size={120}
-            color={ColorsBarber.dark.textColor}
-          />
-        </TouchableOpacity>
+        <Pressable onPress={pickImage} disabled={uploading || isPreloading} style={styles.empty}>
+          <Icon name="camera" size="lg" color="inkMuted" />
+          <Text style={styles.emptyText}>{localization.SERVICES.addPhoto}</Text>
+        </Pressable>
       )}
 
       {/* DRUGI SLUČAJ: Prikazuje se tek kada je slika kompletno renderovana u memoriji */}
@@ -106,19 +103,9 @@ export default function ImageCompress({
             <Image source={{ uri: renderedUri }} style={styles.image} />
 
             <View style={styles.editButtonContainer}>
-              <TouchableOpacity
-                style={styles.editButton}
-                onPress={removeImageHandler}
-                // onPress={pickImage}
-                // disabled={uploading || isPreloading}
-                hitSlop={50}
-              >
-                <MaterialCommunityIcons
-                  name="trash-can"
-                  size={25}
-                  color={ColorsBarber.dark.textColorInput}
-                />
-              </TouchableOpacity>
+              <Pressable style={styles.editButton} onPress={removeImageHandler} hitSlop={20} accessibilityLabel="Remove">
+                <Icon name="trash" size="sm" color="onPrimary" />
+              </Pressable>
             </View>
           </View>
         </View>
@@ -127,43 +114,32 @@ export default function ImageCompress({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    justifyContent: "center",
+const useStyles = makeStyles((colors) => ({
+  container: { alignItems: "center", justifyContent: "center", paddingVertical: 16 },
+  empty: {
+    width: 120,
+    height: 120,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: colors.lineStrong,
     alignItems: "center",
-    marginBottom: 25,
-    minHeight: 129, // Rezervisan prostor da layout ne "šeta" dok se čeka prvi render
-  },
-  image: {
-    width: 125,
-    height: 125,
-    borderRadius: 100,
-    resizeMode: "cover",
-  },
-  editButtonContainer: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-  },
-  defaultImgAvatar: {
-    position: "relative",
-    alignSelf: "baseline",
-    backgroundColor: "#fff",
-    borderRadius: 100,
-    padding: 2,
-  },
-  imageWrapper: {
     justifyContent: "center",
-    alignItems: "center",
+    gap: 6,
   },
+  emptyText: { fontFamily: fonts.sans, fontSize: 12, color: colors.inkMuted, textAlign: "center" },
+  imageWrapper: { alignItems: "center" },
+  defaultImgAvatar: { width: 120, height: 120 },
+  image: { width: 120, height: 120, borderRadius: radii.lg, backgroundColor: colors.surfaceSunken },
+  editButtonContainer: { position: "absolute", right: -6, bottom: -6 },
   editButton: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 4,
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: colors.bg,
   },
-});
+}));

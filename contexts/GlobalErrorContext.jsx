@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { useLocalization } from "./LocalizationContext";
 import { router } from "expo-router";
 
-const GlobalErrorContext = createContext();
+const GlobalErrorContext = createContext(/** @type {any} */ (null));
 
 export const useGlobalError = () => useContext(GlobalErrorContext);
 

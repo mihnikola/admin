@@ -1,18 +1,16 @@
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { FontAwesome, MaterialCommunityIcons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
+
+import { SubHeader } from "@/components/admin";
+import { Icon, ListGroup, MessageDialog, Pressable, Screen, Skeleton } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import useLocation from "../hooks/useLocations";
-import { SharedLoader } from "@/shared-components/SharedLoader";
 import GooglePlace from "./GooglePlace";
 import LocationInput from "./LocationInput";
 import TimeSettingsScreen from "./WorkHourManagement";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { ColorsBarber } from "@/constants/Colors";
-import { TouchableOpacity } from "@/shared-components/TouchableOpacity";
 
+/** Lokacija forma (Admin27/28): address search, working hours, activate / deactivate / delete. */
 export default function LocationsAddEdit() {
   const [city, setCity] = useState("");
   const [streetName, setStreetName] = useState("");
@@ -99,104 +97,73 @@ export default function LocationsAddEdit() {
     }
   }, [locationById]);
 
-  if (isLoading === "getPlaceById") {
-    return <SharedLoader isOpen={isLoading === "getPlaceById"} />;
-  }
-
   return (
-    <ScrollView
-      style={styles.container}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="interactive"
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 30,
-          marginHorizontal: 15,
-        }}
-      >
-        <View>
-          <SharedBackButton onPress={router.back} absolutePosition={false} />
+    <Screen mode="keyboard">
+      <SubHeader
+        title={localization.PLACES.title}
+        right={
+          id ? (
+            <Pressable onPress={() => navigateToBarbers(locationById)} hitSlop={8} accessibilityLabel="Team">
+              <Icon name="contacts" size="md" />
+            </Pressable>
+          ) : null
+        }
+      />
+      {isLoading === "getPlaceById" ? (
+        <View style={{ padding: 16, gap: 12 }}>
+          <Skeleton height={44} radius={22} />
+          <Skeleton height={60} radius={12} />
+          <Skeleton height={180} radius={16} />
         </View>
-        {id && (
-          <TouchableOpacity onPress={() => navigateToBarbers(locationById)}>
-            <MaterialCommunityIcons
-              name="account-plus-outline"
-              size={28}
-              color={ColorsBarber.dark.textColor}
-            />
-          </TouchableOpacity>
-        )}
-      </View>
-      <View style={{  margin: 10, gap: 10 }}>
-        <GooglePlace
-          onSelect={({ city, street, lat, lng, place_id }) => {
-            setCity(city);
-            setStreetName(street);
-            setLat(lat);
-            setLng(lng);
-            setPlaceId(place_id);
-          }}
-        />
-
-        {streetName && (
-          <LocationInput
-            icon="map"
-            label={localization.PLACES.addStreetName}
-            placeholder={streetName}
-            city={city}
+      ) : (
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={{ paddingBottom: 24 }}>
+          <GooglePlace
+            onSelect={({ city, street, lat, lng, place_id }) => {
+              setCity(city);
+              setStreetName(street);
+              setLat(lat);
+              setLng(lng);
+              setPlaceId(place_id);
+            }}
           />
-        )}
-      </View>
-      {streetName && (
-        <TimeSettingsScreen
-          data={locationById}
-          city={city}
-          streetName={streetName}
-          activateLocation={activateLocation}
-          isLoading={isLoading}
-          checkReservation={checkReservationIfExists}
-          deleteLocation={deleteLocation}
-          deactivate={deactivateLocation}
-          workHours={workHours?.workingHours}
-          minutes={slotDuration}
-          active={active}
-          id={id}
-          submitEverything={submitHandler}
-        />
+          {streetName ? (
+            <ListGroup>
+              <LocationInput label={localization.PLACES.addStreetName} placeholder={streetName} city={city} />
+            </ListGroup>
+          ) : null}
+          {streetName ? (
+            <TimeSettingsScreen
+              data={locationById}
+              city={city}
+              streetName={streetName}
+              activateLocation={activateLocation}
+              isLoading={isLoading}
+              checkReservation={checkReservationIfExists}
+              deleteLocation={deleteLocation}
+              deactivate={deactivateLocation}
+              workHours={workHours?.workingHours}
+              minutes={slotDuration}
+              active={active}
+              id={id}
+              submitEverything={submitHandler}
+            />
+          ) : null}
+        </ScrollView>
       )}
-
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          icon={<FontAwesome name="check-circle-o" size={64} color={ColorsBarber.dark.textColor} />}
-          onClose={paramsData ? confirmHandler : refreshHandler}
-          onConfirm={paramsData ? confirmHandler : refreshHandler}
-          buttonText="Ok"
-          title={message}
-        />
-      )}
-      {error?.length > 0 && (
-        <SharedMessage
-          isOpen={error?.length > 0}
-          icon={<FontAwesome name="close" size={64} color={ColorsBarber.dark.textColor} />}
-          onClose={confirmErrorMessageHandler}
-          onConfirm={confirmErrorMessageHandler}
-          buttonText="Ok"
-          title={error}
-        />
-      )}
-    </ScrollView>
+      <MessageDialog
+        isOpen={isMessage}
+        icon={<Icon name="check" size={48} color="success" />}
+        onConfirm={paramsData ? confirmHandler : refreshHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={message}
+      />
+      <MessageDialog
+        isOpen={error?.length > 0}
+        icon={<Icon name="close" size={48} color="danger" />}
+        onConfirm={confirmErrorMessageHandler}
+        buttonText={localization.BUTTONS.ok}
+        title={error}
+      />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: ColorsBarber.dark.background,
-  },
-
-});

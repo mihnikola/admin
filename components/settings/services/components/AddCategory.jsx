@@ -1,22 +1,18 @@
-import { View, Text, StyleSheet, ScrollView } from "react-native";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import SharedBackButton from "@/shared-components/SharedBackButton";
-import { SharedInput } from "@/shared-components/SharedInput";
-import { SharedButton } from "@/shared-components/SharedButton";
-import { SharedMessage } from "@/shared-components/SharedMessage";
-import { FontAwesome, FontAwesome6 } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { ColorsBarber } from "@/constants/Colors";
-import { useEffect, useState } from "react";
-import WrapperAuth from "@/wrapper/WrapperAuth";
-import { useCategories } from "@/contexts/CategoriesContext";
-import SharedButtonRejected from "@/shared-components/SharedButtonRejected";
-import { SharedQuestion } from "@/shared-components/SharedQuestion";
-import { SharedLoader } from "@/shared-components/SharedLoader";
-import Loader from "@/shared-components/Loader";
-import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import { useEffect } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SubHeader } from "@/components/admin";
+import { Button, ConfirmDialog, Icon, MessageDialog, Screen, Skeleton, TextField } from "@/components/ui";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useServiceCategory } from "@/contexts/ServiceCategoryContext";
+import { makeStyles } from "@/theme";
+
+/** Kategorija forma (Admin21): name sr/en, save, delete. */
 const AddCategory = () => {
+  const s = useStyles();
+  const insets = useSafeAreaInsets();
   const { localization } = useLocalization();
 
   const {
@@ -66,134 +62,70 @@ const AddCategory = () => {
 
 
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{
-        flexGrow: 1,
-        justifyContent: "center",
-        flex: 1,
-        padding: 20,
-        backgroundColor: ColorsBarber.dark.background,
-      }}
-        keyboardShouldPersistTaps="always"
-        >
-
-
-
-        <SharedBackButton
-          onPress={router.back}
-          absolutePosition={false}
-          width
-          styleBtn={{ marginBottom: 15, marginTop: 10 }}
-        />
-      
-      
-        {isLoading === 'get' && <Loader />}
-        {isLoading !== 'get' &&
-          <View style={{ flex: 1, backgroundColor: ColorsBarber.dark.background }}>
-            <View>
-              <Text style={styles.mainTitle}>
-                {id
-                  ? localization.CATEGORY.edit
-                  : localization.CATEGORY.createLabel}
-              </Text>
-            </View>
-            <View style={{ marginTop: 10 }}>
-              <SharedInput
-                label={localization.CATEGORY.titleLocal}
-                value={categoryNameLocal}
-                onChangeText={setCategoryNameLocal}
-                placeholder={localization.CATEGORY.enterLocal}
-                style={styles.input}
-              />
-            </View>
-            <View style={{ marginTop: 10 }}>
-              <SharedInput
-                label={localization.CATEGORY.titleLocal}
-                value={categoryNameEn}
-                onChangeText={setCategoryNameEn}
-                placeholder={localization.CATEGORY.enterLocal}
-                style={styles.input}
-              />
-            </View>
-            </View>
-      }
-      {isLoading !== 'get' &&
-        <View style={{ gap: 20 }}>
-          <SharedButton
+    <Screen mode="keyboard">
+      <SubHeader title={id ? localization.CATEGORY.edit : localization.CATEGORY.createLabel} />
+      {isLoading === "get" ? (
+        <View style={s.form}>
+          <Skeleton height={48} radius={8} />
+          <Skeleton height={48} radius={8} />
+        </View>
+      ) : (
+        <ScrollView contentContainerStyle={s.form} keyboardShouldPersistTaps="handled">
+          <TextField
+            label={localization.CATEGORY.titleLocal}
+            value={categoryNameLocal}
+            onChangeText={setCategoryNameLocal}
+            placeholder={localization.CATEGORY.enterLocal}
+          />
+          <TextField
+            label={localization.CATEGORY.titleEn}
+            value={categoryNameEn}
+            onChangeText={setCategoryNameEn}
+            placeholder={localization.CATEGORY.enterEn}
+          />
+        </ScrollView>
+      )}
+      {isLoading !== "get" && (
+        <View style={[s.foot, { paddingBottom: 16 + insets.bottom }]}>
+          <Button
             disabled={categoryNameEn?.length === 0 && categoryNameLocal?.length === 0}
             onPress={() => submitHandler(id)}
             loading={isLoading === "post" || isLoading === "patch"}
-            text={
-              id ? localization.CATEGORY.save : localization.CATEGORY.createBtn
-            }
+            title={id ? localization.CATEGORY.save : localization.CATEGORY.createBtn}
           />
-          {id && (
-            <SharedButtonRejected
+          {id ? (
+            <Button
+              variant="danger"
               onPress={() => questionHandler(id)}
-              loading={isLoading === "delete" || isLoading === 'getCategory'}
-              text={localization.CATEGORY.deleteBtn}
+              loading={isLoading === "delete" || isLoading === "getCategory"}
+              title={localization.CATEGORY.deleteBtn}
             />
-          )}
+          ) : null}
         </View>
-      }
-
-      {isConfirmation && (
-        <SharedQuestion
-          isOpen={isConfirmation}
-          onClose={() => setIsConfirmation(false)}
-          onLogOut={() => confirmDeleteHandler(id)}
-          buttonTextNo={localization.CATEGORY.questionNo}
-          buttonTextYes={localization.CATEGORY.questionYes}
-          danger
-          icon={
-            <FontAwesome6
-              name="triangle-exclamation"
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          question={message.question}
-        />
       )}
-
-      {isMessage && (
-        <SharedMessage
-          isOpen={isMessage}
-          onClose={confirmHandler2}
-          onConfirm={confirmHandler2}
-          icon={
-            <FontAwesome
-              name={error ? "close" : "check-circle"}
-              size={64}
-              color={ColorsBarber.dark.textColor}
-            />
-          }
-          title={error || message}
-          buttonText={localization.OK.label}
-        />
-      )}
-    </ScrollView>
-    </View>
+      <ConfirmDialog
+        isOpen={isConfirmation}
+        onClose={() => setIsConfirmation(false)}
+        onConfirm={() => confirmDeleteHandler(id)}
+        title={message?.question}
+        confirmText={localization.CATEGORY.questionYes}
+        cancelText={localization.CATEGORY.questionNo}
+        destructive
+      />
+      <MessageDialog
+        isOpen={isMessage}
+        onConfirm={confirmHandler2}
+        icon={<Icon name={error ? "close" : "check"} size={48} color={error ? "danger" : "success"} />}
+        title={error || message}
+        buttonText={localization.OK.label}
+      />
+    </Screen>
   );
 };
-const styles = StyleSheet.create({
-  input: {
-    backgroundColor: "white",
-    color: ColorsBarber.dark.item,
-    padding: 15,
-    borderRadius: 8,
-    fontSize: 16,
-    borderWidth: 2,
-    borderColor: "white",
-    paddingVertical: 15,
-    fontFamily: "OldStandard-Bold",
-  },
-  mainTitle: {
-    fontSize: 22,
-    color: ColorsBarber.dark.textColor,
-    fontFamily: "OldStandard-Bold",
-  },
 
+const useStyles = makeStyles(() => ({
+  form: { padding: 16, gap: 12 },
+  foot: { paddingHorizontal: 16, paddingTop: 8, gap: 8 },
+}));
 
-});
 export default AddCategory;
