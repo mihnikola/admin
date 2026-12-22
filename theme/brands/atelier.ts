@@ -97,7 +97,7 @@ export const atelier: Brand = {
   },
   details: {
     // no mark yet → typographic wordmark "Atelier *Salon*" (working name, replace with the real one)
-    logo: { kind: "wordmark", words: ["Atelier", "Salon"] },
+    logo: { kind: "wordmark", words: ["Makeup by Kris", ""] },
     bookIcon: "sparkle",
     staffWord: "team",
   },

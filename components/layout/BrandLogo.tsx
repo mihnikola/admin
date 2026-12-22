@@ -10,7 +10,6 @@ import { brand, fonts, useTheme } from "@/theme";
 export default function BrandLogo({ height }: { height: number }) {
   const { colors } = useTheme();
   const logo = brand.details.logo;
-
   if (logo.kind === "image") {
     return (
       <Image
